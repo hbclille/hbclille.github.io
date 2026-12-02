@@ -10,7 +10,7 @@ function banner(){
 }
 function updateBadges(){
   const nReq = isAdmin() ? (AUTH.requests || []).length + (AUTH.ideas || []).filter(i => !i.status || i.status === "new").length : 0;
-  const acc = document.querySelector('[data-nav="acces"]'); if (acc) acc.innerHTML = "Accès" + (nReq ? ` <i class="badge">${nReq}</i>` : "");
+  const acc = document.querySelector('[data-nav="acces"]'); if (acc) acc.innerHTML = "Admin" + (nReq ? ` <i class="badge">${nReq}</i>` : "");
   const nl = document.getElementById("navLogin"); if (nl){ let bd = nl.querySelector(".badge"); if (nReq){ if (!bd){ bd = document.createElement("i"); bd.className = "badge pb"; nl.appendChild(bd); } bd.textContent = nReq; } else if (bd) bd.remove(); }
 }
 /* redessine à chaque mise à jour en direct, sans perdre ce qui est en train d'être tapé */

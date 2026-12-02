@@ -101,7 +101,7 @@ async function sendRequest(email, info){
     _subject:`HBCL Stats : demande de compte de ${nm || email}`, _template:"table", _captcha:"false",
     Nom:nm || "(non précisé)", Email:email, Equipe:doc.team ? teamName(doc.team, curSeason()) : "à définir", Poste:doc.poste || "–",
     Fiche:doc.claim ? "dit être « " + pl(doc.claim).name + " » dans l'effectif" : "nouvelle fiche à créer",
-    Action:"Valide-la sur le site : Accès > Demandes de compte", Lien:location.origin + location.pathname + "#acces"})}).catch(() => {});
+    Action:"Valide-la sur le site : Admin > Comptes", Lien:location.origin + location.pathname + "#acces"})}).catch(() => {});
   AUTH.request = doc;
 }
 async function forgotPwd(){

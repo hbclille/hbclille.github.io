@@ -81,15 +81,11 @@ function viewAccess(){
       <div class="row"><div class="seg">${Object.entries(IST).map(([k, l]) => `<button data-act="idea-st" data-id="${esc(i.id)}" data-st="${k}" aria-pressed="${(i.status || "new") === k}">${l}</button>`).join("")}</div>
         <button class="btn small sp ${S.ui.confirm === "id-" + i.id ? "danger" : ""}" data-act="idea-del" data-id="${esc(i.id)}">${S.ui.confirm === "id-" + i.id ? "Confirmer" : "Supprimer"}</button></div>
     </div>`).join("")}</div>` : `<div class="empty">Aucune idée pour l'instant. Le bouton « 💡 Une idée ? » est en bas à droite de toutes les pages.</div>`}</div>`;
-  return `<div class="eyebrow">Administration</div><h1>Accès</h1>
-  ${window.HBCL_FB && window.HBCL_FB.IS_DEV ? `<div class="section derbyhint" style="border-color:#7C3AED;background:color-mix(in srgb,#7C3AED 12%,var(--surface))"><h3 style="margin:0 0 6px">🧪 Version test : données</h3>
+  const devBlock = window.HBCL_FB && window.HBCL_FB.IS_DEV ? `<div class="section derbyhint" style="border-color:#7C3AED;background:color-mix(in srgb,#7C3AED 12%,var(--surface))"><h3 style="margin:0 0 6px">🧪 Version test : données</h3>
     <p style="margin:0 0 8px">Recopie ici les joueurs, matchs, actions et réglages du vrai site, pour tester sur du réaliste. Ça remplace les données de test du même nom ; le vrai site n'est jamais modifié. Les comptes et les accès restent propres à la version test.</p>
-    <button class="btn primary" data-act="copy-prod">Recopier les données du vrai site</button></div>` : ""}
-  <p class="muted" style="max-width:68ch">Tout le monde peut consulter les stats sans compte. Un <b>Joueur</b> modifie seulement sa propre fiche. Un <b>Liveur</b> saisit les matchs en direct. Un <b>Capitaine</b> (deux par équipe) prépare les matchs de son équipe et fait les compositions, en plus de la saisie. Un <b>Admin</b> fait tout, y compris valider les comptes${isSuper() ? " ; toi seul peux nommer un admin" : ""}.</p>
-  ${reqBlock}
-  ${stuckBlock}
-  ${ideaBlock}
-  <div class="section"><h3>Créer un compte</h3>
+    <button class="btn primary" data-act="copy-prod">Recopier les données du vrai site</button></div>` : "";
+  const roles = `<p class="muted" style="max-width:68ch">Tout le monde peut consulter les stats sans compte. Un <b>Joueur</b> modifie seulement sa propre fiche. Un <b>Liveur</b> saisit les matchs en direct. Un <b>Capitaine</b> (deux par équipe) prépare les matchs de son équipe et fait les compositions, en plus de la saisie. Un <b>Admin</b> fait tout, y compris valider les comptes${isSuper() ? " ; toi seul peux nommer un admin" : ""}.</p>`;
+  const invBlock = `<div class="section"><h3>Créer un compte</h3>
   <form class="form" id="invform">
     <div class="fgrid">
       <label class="f">Prénom ou surnom<input id="inv-name" required placeholder="ex. Titi"></label>
@@ -98,9 +94,23 @@ function viewAccess(){
       <label class="f">Rôle${roleSel('id="inv-role"', "player")}</label>
     </div>
     <div><button class="btn primary" type="submit">Créer le compte et envoyer l'invitation</button></div>
-  </form></div>
-  ${pplBlock}
-  ${legacyAccess().split("<!--tail-->")[1] || ""}`;
+  </form></div>`;
+  // sous-menus : une thématique à la fois, plus besoin de tout faire défiler
+  const tabs = [
+    ["comptes", "👥 Comptes", reqs.length + stuck.length, () => reqBlock + stuckBlock + invBlock + pplBlock + roles],
+    ...(typeof actConsole === "function" && feat("activite") ? [["connexions", "📊 Connexions", 0, () => actConsole()]] : []),
+    // la feuille de route vit sur le site de test (une seule liste, un seul endroit pour les notes) ; ici, juste le lien
+    ["route", "🗺️ Feuille de route", 0, () => typeof roadmapBlock === "function" && ON_TEST ? roadmapBlock()
+      : `<div class="section"><h3>🗺️ Feuille de route</h3><p class="muted" style="max-width:62ch">Les nouveautés en préparation, ce qui leur manque et leur ordre de sortie se suivent sur le site de test, là où on les essaie.</p>
+         <a class="btn primary" href="https://hbclille.github.io/dev/#acces" target="_blank" rel="noopener">Ouvrir la feuille de route (site de test)</a></div>`],
+    ["idees", "💡 Idées", nNew, () => ideaBlock],
+    ["reglages", "⚙️ Réglages", 0, () => devBlock + (legacyAccess().split("<!--tail-->")[1] || "")]];
+  let cur = S.ui.admTab || (() => { try { return localStorage.getItem("hbcl-admtab"); } catch(e){ return null; } })() || "comptes";
+  if (!tabs.some(t => t[0] === cur)) cur = "comptes";
+  const tab = tabs.find(t => t[0] === cur);
+  return `<div class="eyebrow">Administration</div><h1>Admin</h1>
+  <nav class="admtabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${k === cur}" data-act="adm-tab" data-tab="${k}">${l}${n ? ` <i class="badge">${n}</i>` : ""}</button>`).join("")}</nav>
+  ${tab[3]()}`;
 }
 function legacyAccess(){
   const eds = AUTH.editors;

@@ -54,6 +54,7 @@ document.addEventListener("click", async ev => {
   const m = S.route.id ? S.matches[S.route.id] : null;
   switch (act){
     case "tab": S.ui.tab = t.dataset.tab; S.ui.confirm = null; render(); break;
+    case "adm-tab": S.ui.admTab = t.dataset.tab; S.ui.confirm = null; try { localStorage.setItem("hbcl-admtab", t.dataset.tab); } catch(e){} render(); window.scrollTo({top:0}); break;
     case "share-result": { const m = S.matches[t.dataset.id]; if (!m) break; t.disabled = true; t.textContent = "Préparation…";
       try { await shareResult(m, S.evMatch === m.id ? S.events : (eventsByMatch()[m.id] || [])); } finally { t.disabled = false; t.textContent = "📸 Partager le résultat"; } break; }
     case "share-next": { const m = S.matches[t.dataset.id]; if (!m) break; t.disabled = true; t.textContent = "Préparation…"; try { await shareNext(m); } finally { t.disabled = false; t.textContent = "📣 Partager l'annonce"; } break; }
@@ -164,7 +165,7 @@ document.addEventListener("click", async ev => {
     case "acct-del": { if (S.ui.confirm !== "acct-del"){ S.ui.confirm = "acct-del"; render(); break; } S.ui.confirm = null;
       const FB = Store.fb, u = FB && FB.auth.currentUser; if (!u) break; const em = u.email;
       try { await u.delete();
-        try { fetch(NOTIFY_URL, {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({_subject:"Compte supprimé – HBCL Stats", _template:"table", Compte:em, Action:"La personne a supprimé son compte. Pense à retirer sa demande / son lien dans Accès, et sa fiche si elle le demande."})}); } catch(e){}
+        try { fetch(NOTIFY_URL, {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({_subject:"Compte supprimé – HBCL Stats", _template:"table", Compte:em, Action:"La personne a supprimé son compte. Pense à retirer sa demande / son lien dans Admin, et sa fiche si elle le demande."})}); } catch(e){}
         toast("Ton compte est supprimé"); location.hash = "#accueil";
       } catch(e){ toast(e && e.code === "auth/requires-recent-login" ? "Par sécurité, déconnecte-toi puis reconnecte-toi, et recommence." : "Suppression impossible pour le moment"); }
       break; }
