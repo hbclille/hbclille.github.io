@@ -20,7 +20,6 @@ const NEWS_SOON = [
   {lot:"gamification", ic:"🃏", when:"Décembre", tease:"Des choses à collectionner. Certaines sont secrètes…", reveal:"Trophées de chaque match, cartes à collectionner, joueurs shiny."},
   {lot:"pronos", ic:"🔮", when:"Janvier", tease:"Et si tu devinais le score avant tout le monde ?", reveal:"Les pronos avant le match et le MVP du public."},
   {lot:"records", ic:"📈", when:"Janvier", tease:"Des records à battre et des caps à franchir.", reveal:"Records du club, jalons de carrière et titres sur les fiches."},
-  {lot:"youtube", ic:"🎬", when:"Bientôt", tease:"Les plus beaux buts, sur grand écran…", reveal:"Les matchs et leurs résumés en vidéo sur YouTube."},
 ];
 const newsOut = s => !!LOTS[s.lot];   // ce que voit le vrai site (même sur la version test, pour voir le rendu public)
 
