@@ -5,9 +5,15 @@ function renderIdea(){
   const B = document.getElementById("ideabox"); if (!B) return;
   const st = S.ui.idea; if (!st){ B.innerHTML = ""; return; }
   const u = AUTH.user, me = u ? (S.players[AUTH.pid] || {}).name || "" : "";
+  const tabs = on => `<div class="ideatabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "open"}" data-act="idea-open">💡 Une idée</button><button type="button" role="tab" aria-selected="${on === "news"}" data-act="idea-news">🚀 Quoi de neuf ?</button></div>`;
+  if (st === "news"){ B.innerHTML = `<div class="ideamodal" role="dialog" aria-label="Quoi de neuf"><div class="ideacard">
+      <div class="row"><h3 style="margin:0">🚀 Quoi de neuf ?</h3><button type="button" class="btn small sp" data-act="idea-close" aria-label="Fermer">✕</button></div>
+      ${tabs("news")}${newsView()}
+      <div class="row"><button type="button" class="btn" data-act="idea-open">💡 Proposer une idée</button><button type="button" class="btn" data-act="idea-close">Fermer</button></div></div></div>`; return; }
   B.innerHTML = st === "sent" ? `<div class="ideamodal" role="dialog" aria-label="Boîte à idées"><div class="ideacard"><h3 style="margin:0">Merci ! 🙌</h3><p>Ton idée est bien partie. Jules et les admins la liront.</p><div class="row"><button class="btn primary" data-act="idea-close">Fermer</button></div></div></div>`
   : `<div class="ideamodal" role="dialog" aria-label="Boîte à idées"><form class="ideacard" id="ideaform">
       <div class="row"><h3 style="margin:0">💡 Boîte à idées</h3><button type="button" class="btn small sp" data-act="idea-close" aria-label="Fermer">✕</button></div>
+      ${typeof newsView === "function" ? tabs("open") : ""}
       <p class="muted" style="margin:0;font-size:14px">Une idée de nouveauté, un truc qui ne marche pas, une remarque sur le site ou le stream ? Dis-nous tout.</p>
       <label class="f">Ton idée<textarea id="idea-text" rows="6" maxlength="2000" required placeholder="ex. Ce serait bien d'avoir les stats par adversaire…" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)"></textarea></label>
       <div class="fgrid"><label class="f">Ton prénom (facultatif)<input id="idea-name" maxlength="80" value="${esc(me)}"></label>

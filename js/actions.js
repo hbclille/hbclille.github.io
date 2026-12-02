@@ -170,6 +170,7 @@ document.addEventListener("click", async ev => {
       } catch(e){ toast(e && e.code === "auth/requires-recent-login" ? "Par sécurité, déconnecte-toi puis reconnecte-toi, et recommence." : "Suppression impossible pour le moment"); }
       break; }
     case "idea-open": S.ui.idea = "open"; renderIdea(); break;
+    case "idea-news": S.ui.idea = "news"; renderIdea(); break;
     case "idea-close": S.ui.idea = null; renderIdea(); break;
     case "stuck-del": { const {fs, db} = Store.fb || {}; if (fs) try { await fs.deleteDoc(fs.doc(db, "signups", t.dataset.id)); toast("Retiré de la liste"); } catch(e){ toast("Impossible"); } break; }
     case "idea-st": { const {fs, db} = Store.fb || {}; if (fs) try { await fs.updateDoc(fs.doc(db, "ideas", t.dataset.id), {status:t.dataset.st}); } catch(e){ toast("Modification impossible"); } break; }

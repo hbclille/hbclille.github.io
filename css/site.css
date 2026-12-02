@@ -467,3 +467,17 @@ img,svg,canvas,select,input{max-width:100%}
 .admtabs button{flex:1 0 auto;border:0;background:transparent;border-radius:8px;padding:9px 12px;font:inherit;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .admtabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
 .admtabs small{font-weight:600;font-size:11px}
+
+/* « Quoi de neuf ? » (dans la bulle 💡) */
+.ideatabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px}
+.ideatabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:8px;font:inherit;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
+.ideatabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.newsbox h4{margin:6px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.nwlist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.nwlist li{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:var(--surface-2);font-size:14px}
+.nwlist .nw-ic{font-size:20px;flex:none}
+.nwlist .nw-t{flex:1}
+.nwlist small{color:var(--muted);font-weight:700;white-space:nowrap}
+.nwlist li.tease{background:color-mix(in srgb,var(--brand) 14%,var(--surface));border:1px dashed color-mix(in srgb,var(--brand) 60%,transparent)}
+.nwlist li.tease .nw-t{font-style:italic}
+.nwlist li.tease small{color:var(--ink);background:var(--brand);color:#111;padding:2px 8px;border-radius:99px;font-size:11px}
