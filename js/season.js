@@ -10,10 +10,19 @@ const oppRow = name => { const c = S.standings, n = String(name || "").toLowerCa
 const rankLine = m => { const a = ourRow(m.team), b = oppRow(m.opponent); if (!a && !b) return "";
   return `<div class="muted" style="font-size:13px">🏆 Classement : ${a ? `${esc(mTeamName(m))} <b>${rankTxt(a)}</b>` : ""}${a && b ? " · " : ""}${b ? `${esc(m.opponent)} <b>${rankTxt(b)}</b>` : ""}</div>`; };
 const rankTxt = r => r ? `${r.rank === 1 ? "1er" : r.rank + "e"} · ${r.pts} pt${r.pts > 1 ? "s" : ""}` : "";
+/* logos des clubs adverses : img/clubs/<nom>.png (ex. roubaix.png), listés ici. Le robot YouTube s'en sert aussi pour les miniatures. */
+const CLUB_LOGOS = ["roubaix", "mons", "lomme", "villeneuve", "wattrelos", "hem", "madeleine", "decathlon"];
+const clubKey = name => String(name || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function clubLogo(name){
+  const k = clubKey(name); if (!k) return "";
+  const hit = CLUB_LOGOS.find(c => ("-" + k + "-").includes("-" + c + "-"));   // le nom du logo apparaît comme un mot du nom de l'équipe
+  return hit ? `img/clubs/${hit}.png` : "";
+}
+const clubImg = (name, cls = "clublogo") => { const u = clubLogo(name); return u ? `<img class="${cls}" src="${u}" alt="" loading="lazy">` : ""; };
 function standingsBlock(team){
   const c = S.standings; if (!c || !(c.rows || []).length) return "";
   const our = c.ours || {}, sn = curSeason();
-  const nm = r => our[r.team] ? `<b>${esc(teamName(our[r.team], sn))}</b> <span class="muted" style="font-size:12px">${esc(r.team)}</span>` : esc(r.team);
+  const nm = r => our[r.team] ? `<img class="clublogo" src="img/hbcl-96.png" alt=""><b>${esc(teamName(our[r.team], sn))}</b> <span class="muted" style="font-size:12px">${esc(r.team)}</span>` : `${clubImg(r.team) || `<span class="clublogo none"></span>`}${esc(r.team)}`;
   const upd = c.updatedAt ? new Date(c.updatedAt).toLocaleDateString("fr-FR", {day:"numeric", month:"long"}) : "";
   return `<div class="section"><div class="row"><h3 style="margin:0">Classement · ${esc(c.poule || "")} <span class="muted" style="font-weight:500">${esc(c.competition || "")}</span></h3>
     <a class="btn small sp" href="${esc(c.source)}" target="_blank" rel="noopener">Site officiel ↗</a></div>
