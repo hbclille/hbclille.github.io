@@ -34,7 +34,7 @@ function draw(){
     e.innerHTML = `<div class="hd"><span>Fin du match</span><span>${res}</span></div>
       <div class="sc"><span>${esc(teamName(m))}</span><b>${sc.us} – ${sc.them}</b><span>${esc(m.opponent || "Adversaire")}</span></div>
       ${sm ? `<div class="mt">Mi-temps ${sm.mt.us} – ${sm.mt.them}</div>
-      <div class="cols"><div><div class="l">Meilleurs buteurs</div>${sm.top.map(x => `<div class="r"><span>${esc(x.name)}</span><b>${x.buts}</b></div>`).join("") || "–"}</div>
+      <div class="cols"><div><div class="l">Meilleurs buteurs</div>${sm.top.map(x => `<div class="r"><span>${esc(x.name)}</span><b>${ptsLab(x)}</b></div>`).join("") || "–"}</div>
         <div><div class="l">Gardien</div>${sm.gk ? `<div class="r"><span>${esc(sm.gk.name)}</span><b>${sm.gk.arrets} arrêts</b></div><div style="opacity:.7;font-size:16px;margin-top:4px">${sm.gk.cadres ? Math.round(100 * sm.gk.arrets / sm.gk.cadres) : 0} % des tirs cadrés</div>` : "–"}</div></div>` : `<div style="height:16px"></div>`}`;
     e.classList.remove("on");
   } else e.classList.remove("on");

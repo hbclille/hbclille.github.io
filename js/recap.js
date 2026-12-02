@@ -34,9 +34,9 @@ function recapData(ym){
     const ms = list.filter(x => x.m.team === t.id).map(x => ({...x, st:matchStats(x.m, x.evs)}));
     if (!ms.length) return null;
     const W = ms.filter(x => x.st.T.us > x.st.T.them).length, L = ms.filter(x => x.st.T.us < x.st.T.them).length;
-    const tally = {}, add = (pid, k, v = 1) => { if (!pid || pid === "_") return; (tally[pid] ||= {mvp:0, buts:0, arrets:0, cadres:0, butsF:0, donkey:0, rating:0})[k] += v; };
+    const tally = {}, add = (pid, k, v = 1) => { if (!pid || pid === "_") return; (tally[pid] ||= {mvp:0, buts:0, pts:0, arrets:0, cadres:0, butsF:0, donkey:0, rating:0})[k] += v; };
     for (const x of ms){
-      for (const [pid, P] of Object.entries(x.st.P)){ add(pid, "buts", P.buts); add(pid, "rating", playerRating(P, x.st.G[pid])); if (pl(pid).sex === "F") add(pid, "butsF", P.buts); }
+      for (const [pid, P] of Object.entries(x.st.P)){ add(pid, "buts", P.buts); add(pid, "pts", P.pts); add(pid, "rating", playerRating(P, x.st.G[pid])); if (pl(pid).sex === "F") add(pid, "butsF", P.buts); }
       for (const [pid, G] of Object.entries(x.st.G)){ add(pid, "arrets", G.arrets); add(pid, "cadres", G.cadres); }
       if (x.aw.mvp) add(x.aw.mvp.pid, "mvp"); if (x.aw.donkey) add(x.aw.donkey.pid, "donkey");
     }
@@ -44,7 +44,7 @@ function recapData(ym){
     const pick = (f, s) => T.filter(([, v]) => f(v)).sort((a, b) => s(b[1]) - s(a[1]))[0];
     return {t, ms, W, L, D:ms.length - W - L,
       gf:ms.reduce((a, x) => a + x.st.T.us, 0), ga:ms.reduce((a, x) => a + x.st.T.them, 0),
-      mvp:pick(v => v.mvp > 0, v => v.mvp * 100 + v.rating), top:pick(v => v.buts > 0, v => v.buts),
+      mvp:pick(v => v.mvp > 0, v => v.mvp * 100 + v.rating), top:pick(v => v.buts > 0, v => v.pts * 1000 + v.buts),
       topF:pick(v => v.butsF > 0, v => v.butsF), gk:pick(v => v.cadres >= 5, v => v.arrets + v.arrets / v.cadres),
       donkey:pick(v => v.donkey > 0, v => v.donkey)};
   }).filter(Boolean);
@@ -82,7 +82,7 @@ function recapSlides(ym){
       <p class="st-foot">${x.gf} buts marqués · ${x.ga} encaissés</p>`});
     slides.push({cls:"st-stars t-" + x.t.id, html:`<small>${n} · ${L}</small><h2>Les stars du mois</h2>
       ${starLine("MVP du mois", "⭐", x.mvp, v => `${v.mvp} fois MVP`)}
-      ${starLine("Meilleur buteur", "🎯", x.top, v => `${v.buts} buts`)}
+      ${starLine("Meilleur buteur", "🎯", x.top, v => butsPts(v))}
       ${x.topF && (!x.top || x.topF[0] !== x.top[0]) ? starLine("Meilleure buteuse", "💫", x.topF, v => `${v.butsF} buts`) : ""}
       ${starLine("Meilleur gardien", "🧤", x.gk, v => `${v.arrets} arrêts · ${Math.round(100 * v.arrets / v.cadres)} %`)}`});
   }

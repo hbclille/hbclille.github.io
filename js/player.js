@@ -33,9 +33,11 @@ function viewPlayer(){
   const rowIds = new Set(rows.map(r => r.m.id));
   const gk7 = (S.allEvents || []).filter(e => e.kind === "gb" && e.pid === pid && e.seven && rowIds.has(e.matchId));
   const gk7s = gk7.filter(e => e.res === "arret").length, gk7c = gk7.filter(e => e.res !== "cote").length;
-  // rang dans l'équipe (buts)
-  const tally = {}; for (const e of (S.allEvents || [])) if (e.kind === "tir" && e.res === "but") tally[e.pid] = (tally[e.pid] || 0) + 1;
-  const rank = sum.buts ? 1 + Object.values(tally).filter(v => v > sum.buts).length : null;
+  // rang dans le club, aux points (but de fille = 2 quand le match le prévoit, sauf à 7 m)
+  const tally = {}; for (const e of (S.allEvents || [])) if (e.kind === "tir" && e.res === "but")
+    tally[e.pid] = (tally[e.pid] || 0) + ((S.matches[e.matchId] || {}).femaleDouble !== false && pl(e.pid).sex === "F" && !e.seven ? 2 : 1);
+  const myPts = tally[pid] || 0;
+  const rank = sum.buts ? 1 + Object.values(tally).filter(v => v > myPts).length : null;
   const mj = rows.length, last = rows[rows.length - 1];
   const age = ageOf(p);
   const ph = v => v ? esc(v) : '<span class="ph">à compléter</span>';
@@ -109,7 +111,7 @@ function viewPlayer(){
       <div class="kpi"><div class="l">Arrêts / match</div><div class="v num">${(sum.sav / mj).toFixed(1)}</div><div class="d">${(sum.enc / mj).toFixed(1)} buts encaissés / match</div></div>
       <div class="kpi"><div class="l">Penaltys</div><div class="v num">${gk7c ? gk7s + "/" + gk7c : "–"}</div><div class="d">7 m arrêtés</div></div>` : `
       <div class="kpi"><div class="l">Matchs</div><div class="v num">${mj}</div></div>
-      <div class="kpi"><div class="l">Buts</div><div class="v num">${sum.buts}</div><div class="d">${(sum.buts / mj).toFixed(1)} par match${rank ? ` · ${rank === 1 ? "1er" : rank + "e"} buteur du club` : ""}</div></div>
+      <div class="kpi"><div class="l">Buts</div><div class="v num">${sum.buts}</div><div class="d">${(sum.buts / mj).toFixed(1)} par match${sum.pts && sum.pts !== sum.buts ? ` · ${sum.pts} pts` : ""}${rank ? ` · ${rank === 1 ? "1er" : rank + "e"} buteur du club` : ""}</div></div>
       <div class="kpi"><div class="l">Réussite</div><div class="v num">${fmtPct(pct(sum.buts, sum.tirs))}</div><div class="d">${sum.buts} buts sur ${sum.tirs} tirs</div></div>
       <div class="kpi"><div class="l">Points</div><div class="v num">${sum.pts}</div><div class="d">au score de l'équipe</div></div>
       <div class="kpi"><div class="l">Penaltys</div><div class="v num">${sum.st ? sum.sb + "/" + sum.st : "–"}</div><div class="d">7 m marqués</div></div>

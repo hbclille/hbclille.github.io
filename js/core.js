@@ -24,7 +24,7 @@ const S = {
   players: {}, matches: {}, events: [], evMatch: null, allEvents: null,
   loaded: {players:false, matches:false},
   route: {view:"accueil", id:null},
-  ui: {tab:"joueurs", sheet:null, seven:false, confirm:null, draft:null, sort:{k:"buts", d:-1}, seasonTeam:"all"}
+  ui: {tab:"joueurs", sheet:null, seven:false, confirm:null, draft:null, sort:{k:"pts", d:-1}, seasonTeam:"all"}
 };
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pct = (a, b) => b ? Math.round(100 * a / b) : null;
@@ -216,8 +216,8 @@ const tmoSideName = (m, side) => side === "us" ? mTeamName(m) : (m.opponent || "
 /* ---- résumé d'après-match (calculé à « Fin du match », stocké sur le match) ---- */
 function buildSummary(m, evs){
   const st = matchStats(m, evs), H = st.H;
-  const top = Object.entries(st.P).filter(([, x]) => x.buts).sort((a, b) => b[1].buts - a[1].buts || b[1].pts - a[1].pts).slice(0, 3)
-    .map(([pid, x]) => ({pid, name:pl(pid).name, buts:x.buts, tirs:x.tirs}));
+  const top = Object.entries(st.P).filter(([, x]) => x.buts).sort((a, b) => byPts(a[1], b[1])).slice(0, 3)
+    .map(([pid, x]) => ({pid, name:pl(pid).name, buts:x.buts, pts:x.pts, tirs:x.tirs}));
   const g = Object.entries(st.G).filter(([pid, x]) => pid !== "_" && x.cadres).sort((a, b) => b[1].arrets - a[1].arrets)[0];
   const mt = st.cum[H - 1] || {us:0, them:0};
   return {top, gk:g ? {pid:g[0], name:pl(g[0]).name, arrets:g[1].arrets, cadres:g[1].cadres} : null, mt:{us:mt.us, them:mt.them},
@@ -231,7 +231,7 @@ function postMatchBox(m, title){
     <div class="pm-score"><span>${esc(mTeamName(m))}</span><b class="num">${sc.us} – ${sc.them}</b><span>${esc(m.opponent || "Adversaire")}</span></div>
     ${sm ? `<div class="pm-sub muted num">Mi-temps ${sm.mt.us} – ${sm.mt.them} · ${sm.buts} buts sur ${sm.tirs} tirs · ${sm.arrets} arrêts</div>
     <div class="pm-grid">
-      <div><div class="l">Meilleurs buteurs</div>${sm.top.length ? sm.top.map((x, i) => `<div class="pm-row"><span>${["🥇","🥈","🥉"][i]} <a class="plink" href="#joueur-${x.pid}">${esc(x.name)}</a></span><b class="num">${x.buts}</b></div>`).join("") : `<div class="muted">–</div>`}</div>
+      <div><div class="l">Meilleurs buteurs</div>${sm.top.length ? sm.top.map((x, i) => `<div class="pm-row"><span>${["🥇","🥈","🥉"][i]} <a class="plink" href="#joueur-${x.pid}">${esc(x.name)}</a></span><b class="num">${ptsLab(x)}</b></div>`).join("") : `<div class="muted">–</div>`}</div>
       <div><div class="l">Gardien</div>${sm.gk ? `<div class="pm-row"><span>🧤 <a class="plink" href="#joueur-${sm.gk.pid}">${esc(sm.gk.name)}</a></span><b class="num">${sm.gk.arrets} arrêts</b></div><div class="muted num" style="font-size:13px">${fmtPct(pct(sm.gk.arrets, sm.gk.cadres))} des tirs cadrés</div>` : `<div class="muted">–</div>`}</div>
     </div>` : ""}
     <div class="row" style="margin-top:12px"><a class="btn small primary" href="#stats-${m.id}">Stats du match</a>${(m.videos || []).length ? `<a class="btn small" href="#stats-${m.id}">▶ Revoir le match</a>` : ""}${m.debrief ? `<a class="btn small" href="#debrief-${m.id}">📝 Lire le débrief</a>` : canDebrief(m) ? `<a class="btn small" href="#debrief-${m.id}">+ Débrief</a>` : ""}</div>

@@ -26,7 +26,7 @@ function viewStats(){
   const lineupIds = new Set([...(m.lineup || []), ...Object.keys(st.P)]);
   const rows = [...lineupIds].map(id => ({id, p:pl(id), s:st.P[id] || {tirs:0,buts:0,arret:0,cote:0,rate:0,pts:0,st:0,sb:0,deux:0,jaune:0,rouge:0,h:[{tirs:0,buts:0},{tirs:0,buts:0}]}}))
     .filter(r => !(r.p.gk && !r.s.tirs && !r.s.deux && !r.s.jaune && !r.s.rouge))
-    .sort((a, b) => b.s.buts - a.s.buts || b.s.tirs - a.s.tirs);
+    .sort((a, b) => byPts(a.s, b.s) || b.s.tirs - a.s.tirs);
   const maxShots = Math.max(1, ...rows.map(r => r.s.tirs));
   const totalP = rows.reduce((a, r) => { for (const k of ["tirs","buts","arret","cote","rate","pts","st","sb","deux","jaune","rouge"]) a[k] = (a[k] || 0) + (r.s[k] || 0); a.h0t = (a.h0t||0) + r.s.h[0].tirs; a.h0b = (a.h0b||0) + r.s.h[0].buts; a.h1t = (a.h1t||0) + r.s.h[1].tirs; a.h1b = (a.h1b||0) + r.s.h[1].buts; return a; }, {});
   const sc = {us:T.us, them:T.them};
@@ -51,7 +51,7 @@ function viewStats(){
     <div class="kpi"><div class="l">${result}</div><div class="v num">${sc.us} – ${sc.them}</div><div class="d">${T.goals} buts marqués${st.dbl ? ` dont ${st.gF} de filles (×2)` : ""}</div></div>
     <div class="kpi"><div class="l">Réussite au tir</div><div class="v num">${fmtPct(pct(T.goals, T.shots))}</div><div class="d">${T.goals} buts sur ${T.shots} tirs</div></div>
     <div class="kpi"><div class="l">Arrêts gardiens</div><div class="v num">${fmtPct(pct(T.saves, T.faced))}</div><div class="d">${T.saves} arrêts sur ${T.faced} tirs cadrés</div></div>
-    <div class="kpi"><div class="l">Meilleur·e buteur·se</div><div class="v" style="font-size:28px">${best ? esc(best.p.name) : "–"}</div><div class="d">${best ? `${best.s.buts} buts · ${fmtPct(pct(best.s.buts, best.s.tirs))}` : ""}</div></div>
+    <div class="kpi"><div class="l">Meilleur·e buteur·se</div><div class="v" style="font-size:28px">${best ? esc(best.p.name) : "–"}</div><div class="d">${best ? `${butsPts(best.s)} · ${fmtPct(pct(best.s.buts, best.s.tirs))}` : ""}</div></div>
     <div class="kpi"><div class="l">Mi-temps</div><div class="v num">${st.cum[H - 1].us} – ${st.cum[H - 1].them}</div><div class="d">2e MT : ${T.us - st.cum[H - 1].us} – ${T.them - st.cum[H - 1].them}</div></div>
     <div class="kpi"><div class="l">Sanctions</div><div class="v num">${totalP.deux || 0}<span style="font-size:18px"> × 2'</span></div><div class="d">${totalP.jaune || 0} jaune · ${totalP.rouge || 0} rouge</div></div>
   </div></div>

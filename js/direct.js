@@ -82,7 +82,7 @@ function viewDirect(){
   // derby : les deux équipes du club, avec leurs buteurs et leurs gardiens
   const tw = twinOf(m), st2 = tw ? matchStats(tw, S.events2 || []) : null;
   const tag = e => tw ? ` <span class="chip team" style="font-size:11px;padding:1px 7px">${esc(mTeamName(S.matches[e.matchId] || m))}</span>` : "";
-  const scorers = [...Object.entries(st.P).map(([id, x]) => [id, x, m]), ...(st2 ? Object.entries(st2.P).map(([id, x]) => [id, x, tw]) : [])].filter(([, x]) => x.buts).sort((a, b) => b[1].buts - a[1].buts).slice(0, tw ? 8 : 6);
+  const scorers = [...Object.entries(st.P).map(([id, x]) => [id, x, m]), ...(st2 ? Object.entries(st2.P).map(([id, x]) => [id, x, tw]) : [])].filter(([, x]) => x.buts).sort((a, b) => byPts(a[1], b[1])).slice(0, tw ? 8 : 6);
   const feed = (tw ? [...S.events, ...(S.events2 || [])].sort(evSort).reverse().filter(e => (e.kind === "tir" && e.res === "but") || (e.kind === "gb" && e.res === "arret") || e.kind === "sanc" || (e.kind === "tm" && !e.mirror))
     : [...S.events].reverse().filter(e => (e.kind === "tir" && e.res === "but") || (e.kind === "gb" && e.res !== "cote") || e.kind === "sanc" || e.kind === "tm")).slice(0, 25);
   const line = e => {
@@ -112,7 +112,7 @@ function viewDirect(){
       ${feed.length ? `<div class="log">${feed.map(e => `<div class="log-row" style="grid-template-columns:52px 1fr"><div class="mn num">${e.min}'<small>${halfName(e.half)}</small></div><div>${line(e)}</div></div>`).join("")}</div>` : `<div class="empty">Coup d'envoi imminent.</div>`}
     </div>
     <div class="section"><h3>Buteurs</h3>
-      ${scorers.length ? `<div class="log">${scorers.map(([id, x, mm]) => `<div class="log-row" style="grid-template-columns:1fr auto"><span><a class="plink" href="#joueur-${id}">${esc(pl(id).name)}</a>${tw ? ` <span class="chip team" style="font-size:11px;padding:1px 7px">${esc(mTeamName(mm))}</span>` : ""}</span><b class="num">${x.buts}</b></div>`).join("")}</div>` : `<div class="empty">Pas encore de but.</div>`}
+      ${scorers.length ? `<div class="log">${scorers.map(([id, x, mm]) => `<div class="log-row" style="grid-template-columns:1fr auto"><span><a class="plink" href="#joueur-${id}">${esc(pl(id).name)}</a>${tw ? ` <span class="chip team" style="font-size:11px;padding:1px 7px">${esc(mTeamName(mm))}</span>` : ""}</span><b class="num">${ptsLab(x)}</b></div>`).join("")}</div>` : `<div class="empty">Pas encore de but.</div>`}
       ${[[m, st], ...(tw ? [[tw, st2]] : [])].map(([mm, ss]) => `${tw ? `<h3 style="margin:14px 0 0">${esc(mTeamName(mm))}</h3>` : ""}<div class="kpis" style="margin-top:${tw ? 6 : 12}px">
         <div class="kpi"><div class="l">Réussite au tir</div><div class="v num">${fmtPct(pct(ss.T.goals, ss.T.shots))}</div><div class="d">${ss.T.goals} buts sur ${ss.T.shots} tirs</div></div>
         <div class="kpi"><div class="l">Arrêts</div><div class="v num">${ss.T.saves}</div><div class="d">${fmtPct(pct(ss.T.saves, ss.T.faced))} des tirs cadrés</div></div>

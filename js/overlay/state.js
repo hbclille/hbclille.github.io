@@ -19,7 +19,7 @@ function stats(m, half, list = evs){
   const ev = half ? list.filter(e => (e.half || 1) === half) : list;
   const st = computeMatchStats(m, [...ev].sort(evSort), pid => (players[pid] || {}).sex);
   const P = Object.entries(st.P), sum = k => P.reduce((a, [, x]) => a + (x[k] || 0), 0);
-  const top = P.filter(([, x]) => x.buts).sort((a, b) => b[1].buts - a[1].buts).map(([pid, x]) => ({name:(players[pid] || {}).name || "?", tirs:x.tirs, buts:x.buts}));
+  const top = P.filter(([, x]) => x.buts).sort((a, b) => byPts(a[1], b[1])).map(([pid, x]) => ({name:(players[pid] || {}).name || "?", tirs:x.tirs, buts:x.buts, pts:x.pts}));
   const gk = Object.entries(st.G).filter(([pid]) => pid !== "_").sort((a, b) => b[1].arrets - a[1].arrets).map(([pid, x]) => ({name:(players[pid] || {}).name || "?", cadres:x.cadres, arrets:x.arrets}));
   return {us:st.T.us, them:st.T.them, tirs:st.T.shots, buts:st.T.goals, cadres:st.T.faced, arrets:st.T.saves,
     sev:sum("st"), sevB:sum("sb"), deux:sum("deux"), cartons:sum("jaune") + sum("rouge"), top, gk,

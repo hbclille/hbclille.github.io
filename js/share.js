@@ -43,10 +43,10 @@ async function shareResult(m, evs){
   txt(x, `${us} – ${them}`, SW / 2, 960, 260, {f:DISPLAY, w:900, c:ink});
   txt(x, (m.opponent || "").toUpperCase(), SW / 2, 1080, 72, {f:DISPLAY, w:900, c:ink, max:960});
   // buteurs
-  const top = Object.entries(st.P).filter(([, p]) => p.buts).sort((a, b) => b[1].buts - a[1].buts).slice(0, 4);
+  const top = Object.entries(st.P).filter(([, p]) => p.buts).sort((a, b) => byPts(a[1], b[1])).slice(0, 4);
   let y = 1220;
   if (top.length){ txt(x, "BUTEURS", SW / 2, y, 34, {c:ink, w:700}); y += 70;
-    for (const [pid, p] of top){ txt(x, `${pl(pid).name}  ·  ${p.buts} but${p.buts > 1 ? "s" : ""}`, SW / 2, y, 50, {c:ink, w:700, max:900}); y += 68; } }
+    for (const [pid, p] of top){ txt(x, `${pl(pid).name}  ·  ${butsPts(p)}`, SW / 2, y, 50, {c:ink, w:700, max:900}); y += 68; } }
   // trophées du match (MVP, meilleur gardien), même si le lot gamification n'est pas encore sorti
   const aw = matchAwards(m, evs); y += 20;
   const line = [aw.mvp ? `⭐ MVP : ${pl(aw.mvp.pid).name}` : "", aw.gk ? `🧤 ${pl(aw.gk.pid).name} : ${st.G[aw.gk.pid].arrets} arrêts` : ""].filter(Boolean);

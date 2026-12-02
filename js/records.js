@@ -78,13 +78,13 @@ function raceBlock(){
   if (!feat("records")) return "";
   const list = awardedMatches(m => inFilter(m)); if (list.length < 1) return "";
   const lastDate = list[list.length - 1].m.date;
-  const tally = (rows, k) => { const t = {}; for (const {st} of rows){ for (const [pid, x] of Object.entries(k === "buts" ? st.P : st.G)) if (S.players[pid]) t[pid] = (t[pid] || 0) + (x[k] || 0); }
+  const tally = (rows, k) => { const t = {}; for (const {st} of rows){ for (const [pid, x] of Object.entries(k === "arrets" ? st.G : st.P)) if (S.players[pid]) t[pid] = (t[pid] || 0) + (x[k] || 0); }
     return Object.entries(t).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]); };
   const race = (k, label, icon) => { const now = tally(list, k), before = tally(list.filter(x => x.m.date < lastDate), k);
     const rankBefore = Object.fromEntries(before.map(([pid], i) => [pid, i + 1]));
     if (!now.length) return "";
     return `<div class="race"><h4>${icon} ${label}</h4>${now.slice(0, 5).map(([pid, v], i) => { const rb = rankBefore[pid], mv = rb ? rb - (i + 1) : null;
       return `<a class="race-row" href="#joueur-${pid}"><span class="rk">${i + 1}</span><span class="nm">${esc(pl(pid).name)}</span><span class="mv ${mv > 0 ? "up" : mv < 0 ? "down" : ""}">${mv == null ? "🆕" : mv > 0 ? "▲" + mv : mv < 0 ? "▼" + (-mv) : "="}</span><b class="num">${v}</b></a>`; }).join("")}</div>`; };
-  return `<div class="section"><h3>🏁 La course ${selSeason() === "all" ? "toutes saisons" : "de la saison"}</h3><div class="races">${race("buts", "Meilleurs buteurs", "⚽")}${race("arrets", "Meilleurs gardiens", "🧤")}</div>
+  return `<div class="section"><h3>🏁 La course ${selSeason() === "all" ? "toutes saisons" : "de la saison"}</h3><div class="races">${race("pts", "Meilleurs buteurs (aux points)", "⚽")}${race("arrets", "Meilleurs gardiens", "🧤")}</div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">▲▼ : places gagnées ou perdues depuis la journée précédente.</p></div>`;
 }

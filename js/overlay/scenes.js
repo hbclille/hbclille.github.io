@@ -1,7 +1,7 @@
 /* HBCL overlay · Écrans : attente, avant-match, score, mi-temps, temps mort, stats, fin de match */
 "use strict";
 function derbyCol(m, a, b, n){
-  const side = (nm, x) => `<div class="l">🔥 ${esc(nm)}</div>${x.top.slice(0, n).map(y => `<div class="r"><span>${esc(y.name)}</span><b>${y.buts}</b></div>`).join("") || '<div class="r"><span>–</span></div>'}${x.gk[0] ? `<div class="r"><span>🧤 ${esc(x.gk[0].name)}</span><em>${pct(x.gk[0].arrets, x.gk[0].cadres)}</em><b>${x.gk[0].arrets}</b></div>` : ""}`;
+  const side = (nm, x) => `<div class="l">🔥 ${esc(nm)}</div>${x.top.slice(0, n).map(y => `<div class="r"><span>${esc(y.name)}</span><b>${ptsLab(y)}</b></div>`).join("") || '<div class="r"><span>–</span></div>'}${x.gk[0] ? `<div class="r"><span>🧤 ${esc(x.gk[0].name)}</span><em>${pct(x.gk[0].arrets, x.gk[0].cadres)}</em><b>${x.gk[0].arrets}</b></div>` : ""}`;
   return side(teamName(m), a) + side(teamName(matches[twinId] || {}), b);
 }
 function sceneOf(m){
@@ -65,7 +65,7 @@ function renderScene(m){
     const a = stats(m, 1);
     html = `<div class="hd"><span>Mi-temps</span><span>${twinId ? (a.us === a.them ? "Égalité" : `${esc(a.us > a.them ? teamName(m) : teamName(matches[twinId] || {}))} mène`) : a.us > a.them ? "On mène" : a.us < a.them ? "On est menés" : "Égalité"}</span></div>${vsBlock(m, `${a.us} – ${a.them}`)}
       <div class="kv"><div><small>Réussite au tir</small><b>${pct(a.buts, a.tirs)}</b></div><div><small>Arrêts</small><b>${a.arrets}</b> <span style="opacity:.6">${pct(a.arrets, a.cadres)}</span></div>
-      <div><small>Meilleur buteur</small><b style="font-size:26px">${a.top[0] ? esc(a.top[0].name) + " · " + a.top[0].buts : "–"}</b></div><div><small>Exclusions</small><b>${a.deux}</b></div></div>`;
+      <div><small>Meilleur buteur</small><b style="font-size:26px">${a.top[0] ? esc(a.top[0].name) + " · " + ptsLab(a.top[0]) : "–"}</b></div><div><small>Exclusions</small><b>${a.deux}</b></div></div>`;
   }
   if (card.dataset.k !== html){ card.dataset.k = html; card.innerHTML = html; }
   show(card, !!html);
@@ -80,7 +80,7 @@ function renderScene(m){
       <div class="hdr">${crest}<div><div class="tt">Fin du match · ${esc(fmtDate(m.date))}</div><h1>${esc(teamName(m))} – ${esc(m.opponent || "")}</h1></div>
         <div class="res"><b>${s.us} – ${s.them}</b><em><span class="chip">${res}</span>Mi-temps ${h1.us} – ${h1.them}</em></div></div>
       <div class="colL">${tilesHtml(a).slice(0, 4).join("")}</div>
-      <div class="colR">${twinId ? derbyCol(m, a, stats(matches[twinId] || {}, 0, evs2), 3) : `<div class="l">Meilleurs buteurs</div>${a.top.slice(0, 3).map((x, i) => `<div class="r"><span>${["🥇","🥈","🥉"][i]} ${esc(x.name)}</span><b>${x.buts}</b></div>`).join("") || "–"}
+      <div class="colR">${twinId ? derbyCol(m, a, stats(matches[twinId] || {}, 0, evs2), 3) : `<div class="l">Meilleurs buteurs</div>${a.top.slice(0, 3).map((x, i) => `<div class="r"><span>${["🥇","🥈","🥉"][i]} ${esc(x.name)}</span><b>${ptsLab(x)}</b></div>`).join("") || "–"}
         ${a.gk[0] ? `<div class="l">Gardien</div><div class="r"><span>🧤 ${esc(a.gk[0].name)}</span><b>${a.gk[0].arrets}</b></div><div class="sub">${pct(a.gk[0].arrets, a.gk[0].cadres)} des tirs cadrés</div>` : ""}`}</div>
       <div class="foot">Merci d'avoir suivi le match ! <span>Débrief et stats complètes sur le site du club.</span></div>`; }
   }

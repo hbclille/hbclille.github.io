@@ -42,10 +42,10 @@ function matchAwards(m, evs){
     if (best.G && best.G.arrets) bits.push(`${best.G.arrets} arrêt${best.G.arrets > 1 ? "s" : ""} (${pctTxt(best.G.arrets, best.G.cadres)})`);
     out.mvp = {pid:best.id, why:bits.join(" · ") || "le plus décisif", score:best.r};
   }
-  const scorers = rows.filter(x => x.P && x.P.buts).sort((a, b) => b.P.buts - a.P.buts || b.P.buts / b.P.tirs - a.P.buts / a.P.tirs);
-  if (scorers[0]){ const x = scorers[0]; out.top = {pid:x.id, why:`${x.P.buts} but${x.P.buts > 1 ? "s" : ""} · ${pctTxt(x.P.buts, x.P.tirs)} de réussite`}; }
+  const scorers = rows.filter(x => x.P && x.P.buts).sort((a, b) => byPts(a.P, b.P) || b.P.buts / b.P.tirs - a.P.buts / a.P.tirs);
+  if (scorers[0]){ const x = scorers[0]; out.top = {pid:x.id, why:`${butsPts(x.P)} · ${pctTxt(x.P.buts, x.P.tirs)} de réussite`}; }
   const girls = scorers.filter(x => pl(x.id).sex === "F");
-  if (girls[0]){ const x = girls[0]; out.topF = {pid:x.id, why:`${x.P.buts} but${x.P.buts > 1 ? "s" : ""} · ${pctTxt(x.P.buts, x.P.tirs)} de réussite`}; }
+  if (girls[0]){ const x = girls[0]; out.topF = {pid:x.id, why:`${butsPts(x.P)} · ${pctTxt(x.P.buts, x.P.tirs)} de réussite`}; }
   const keepers = rows.filter(x => x.G && x.G.cadres >= 3).sort((a, b) => b.G.arrets - a.G.arrets || b.G.arrets / b.G.cadres - a.G.arrets / a.G.cadres);
   if (keepers[0] && keepers[0].G.arrets){ const x = keepers[0]; out.gk = {pid:x.id, why:`${x.G.arrets} arrêts sur ${x.G.cadres} tirs cadrés (${pctTxt(x.G.arrets, x.G.cadres)})`}; }
   // bonnet d'âne : plus faible réussite au tir, à partir de 4 tirs et sous 40 %

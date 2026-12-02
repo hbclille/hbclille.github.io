@@ -18,6 +18,11 @@ const tmoLeft = m => m.tmo && m.tmo.at ? TMO_LEN - (Date.now() - m.tmo.at) / 100
 const tmoActive = m => !!(m.tmo && m.tmo.at) && m.status !== "done" && tmoLeft(m) > -20;
 const tmoText = s => { if (s <= 0) return "reprise"; const k = Math.ceil(s); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
 
+/* ---- buteurs : classés aux points (un but de fille compte double quand le match le prévoit), puis aux buts ---- */
+const byPts = (a, b) => ((b.pts ?? b.buts) || 0) - ((a.pts ?? a.buts) || 0) || (b.buts || 0) - (a.buts || 0);
+const ptsLab = x => x.pts && x.pts !== x.buts ? `${x.buts} · ${x.pts} pts` : String(x.buts);
+const butsPts = x => `${x.buts} but${x.buts > 1 ? "s" : ""}` + (x.pts && x.pts !== x.buts ? ` · ${x.pts} pts` : "");
+
 /* ---- stats d'un match ----
    evs : actions du match (tir = tir d'un joueur du club ; gb = tir adverse face à notre gardien ; sanc ; tm)
    sexOf(pid) : "F" pour une joueuse (but compté double si le match l'a prévu, sauf à 7 m) */
