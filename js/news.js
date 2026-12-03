@@ -6,6 +6,7 @@
 
 /* ce qui est sorti (le plus récent en haut) */
 const NEWS_DONE = [
+  {d:"3 déc.", ic:"📲", t:"« Partager mes stats » : le visuel prend les couleurs du club pour les joueurs sans équipe, et les noms longs tiennent sur la ligne."},
   {d:"2 déc.", ic:"⚽", t:"Les buts des filles comptent double au classement des buteurs : 3 buts, 6 points."},
   {d:"2 déc.", ic:"🛡️", t:"Les logos des clubs dans le classement."},
   {d:"1er déc.", ic:"💬", t:"Le chat Twitch à côté du direct vidéo."},
