@@ -2,20 +2,20 @@
   "competition": "Loisirs 2026-2027",
   "poule": "Poule 1",
   "source": "https://www.protournoi.fr/app/competition/loisirs-2026-2027/matchs",
-  "updatedAt": "2026-11-29T18:15:00+01:00",
+  "updatedAt": "2026-12-03T11:15:03+01:00",
   "ours": {"HBCL 1": "vaselille", "HBCL 2": "lillicoptere"},
   "rows": [
-    {"rank": 1, "team": "HBCL 2", "pts": 9, "j": 3, "v": 3, "n": 0, "d": 0, "diff": 32},
-    {"rank": 2, "team": "Mons en Baroeul", "pts": 9, "j": 3, "v": 3, "n": 0, "d": 0, "diff": 15},
+    {"rank": 1, "team": "HBCL 2", "pts": 12, "j": 4, "v": 4, "n": 0, "d": 0, "diff": 36},
+    {"rank": 2, "team": "Mons en Baroeul", "pts": 9, "j": 4, "v": 3, "n": 0, "d": 1, "diff": 11},
     {"rank": 3, "team": "Décathlon", "pts": 7, "j": 3, "v": 2, "n": 1, "d": 0, "diff": 22},
-    {"rank": 4, "team": "L.Madeleine 1", "pts": 6, "j": 3, "v": 2, "n": 0, "d": 1, "diff": 9},
-    {"rank": 5, "team": "HBCL 1", "pts": 4, "j": 3, "v": 1, "n": 1, "d": 1, "diff": 5},
+    {"rank": 4, "team": "HBCL 1", "pts": 7, "j": 4, "v": 2, "n": 1, "d": 1, "diff": 20},
+    {"rank": 5, "team": "L.Madeleine 1", "pts": 6, "j": 3, "v": 2, "n": 0, "d": 1, "diff": 9},
     {"rank": 6, "team": "Villeneuve d'Ascq 1", "pts": 3, "j": 2, "v": 1, "n": 0, "d": 1, "diff": 6},
     {"rank": 7, "team": "Lomme", "pts": 3, "j": 2, "v": 1, "n": 0, "d": 1, "diff": 6},
     {"rank": 8, "team": "Villeneuve d'Ascq 2", "pts": 3, "j": 2, "v": 1, "n": 0, "d": 1, "diff": -9},
     {"rank": 9, "team": "Hem", "pts": 2, "j": 3, "v": 0, "n": 2, "d": 1, "diff": -11},
     {"rank": 10, "team": "L.Madeleine 2", "pts": 0, "j": 2, "v": 0, "n": 0, "d": 2, "diff": -19},
-    {"rank": 11, "team": "Roubaix", "pts": 0, "j": 3, "v": 0, "n": 0, "d": 3, "diff": -25},
-    {"rank": 12, "team": "Wattrelos", "pts": 0, "j": 3, "v": 0, "n": 0, "d": 3, "diff": -31}
+    {"rank": 11, "team": "Wattrelos", "pts": 0, "j": 3, "v": 0, "n": 0, "d": 3, "diff": -31},
+    {"rank": 12, "team": "Roubaix", "pts": 0, "j": 4, "v": 0, "n": 0, "d": 4, "diff": -40}
   ]
 }
