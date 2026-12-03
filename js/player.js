@@ -4,7 +4,7 @@
 /* confidentialité : seule l'année de naissance est enregistrée (la fiche joueur est publique) ; âge = celui atteint dans l'année */
 const birthYearOf = p => { const y = +(p.birthYear || String(p.birth || "").slice(0, 4)); return y > 1900 && y <= new Date().getFullYear() ? y : null; };
 function ageOf(p){ const y = birthYearOf(p); if (!y) return null; const a = new Date().getFullYear() - y; return a >= 0 && a < 100 ? a : null; }
-function initials(n){ return String(n || "?").split(/\s+/).map(x => x[0] || "").join("").slice(0, 2).toUpperCase(); }
+function initials(n){ return String(n || "?").split(/\s+/).map(x => (x.match(/[\p{L}\p{N}]/u) || [""])[0]).join("").slice(0, 2).toUpperCase() || "?"; }   // ignore « » ( ) etc.
 function playerRows(pid){
   const byM = {}; for (const e of (S.allEvents || [])) (byM[e.matchId] ||= []).push(e);
   const rows = [];

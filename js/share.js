@@ -58,7 +58,9 @@ async function shareResult(m, evs){
 /* ---- stats de la saison d'un joueur ---- */
 async function sharePlayer(pid){
   await document.fonts.ready;
-  const p = pl(pid), tid = teamIdByName(p.team) || "lillicoptere", ink = inkOf(tid), acc = accentOf(tid);
+  // pas d'équipe connue : couleurs du club (plus de Lill'icoptère par défaut)
+  const p = pl(pid), tid = teamIdByName(p.team) || null, ink = inkOf(tid), acc = accentOf(tid);
+  const gone = typeof feat === "function" && feat("anciens") && p.active === false, hof = typeof hofOf === "function" && feat("halloffame") ? hofOf(pid) : null;
   const {c, x} = canvasBase(tid), photo = await loadImg(p.photo), logo = await loadImg("img/hbcl.png");
   let mj = 0, buts = 0, tirs = 0, arrets = 0, cadres = 0, mvp = 0;
   const sel = selSeason();
@@ -74,8 +76,11 @@ async function sharePlayer(pid){
   if (photo){ const s = Math.max(2 * R / photo.width, 2 * R / photo.height); x.drawImage(photo, cx - photo.width * s / 2, cy - R, photo.width * s, photo.height * s); }
   else txt(x, initials(p.name), cx, cy + 70, 220, {f:DISPLAY, w:900, c:acc});
   x.restore(); x.lineWidth = 14; x.strokeStyle = acc; x.beginPath(); x.arc(cx, cy, R + 7, 0, Math.PI * 2); x.stroke();
-  txt(x, String(p.name || "").toUpperCase(), SW / 2, 1080, 110, {f:DISPLAY, w:900, c:ink, max:980});
-  txt(x, teamName(tid, curSeason()) + (p.poste ? " · " + p.poste : ""), SW / 2, 1150, 44, {c:ink, w:600});
+  { const nm = String(p.name || "").toUpperCase(); let fs = 110; x.font = `900 ${fs}px ${DISPLAY}`;
+    while (x.measureText(nm).width > 980 && fs > 60){ fs -= 6; x.font = `900 ${fs}px ${DISPLAY}`; }   // les noms longs rapetissent au lieu d'être coupés
+    txt(x, nm, SW / 2, 1080, fs, {f:DISPLAY, w:900, c:ink, max:980}); }
+  const who = hof ? `HALL OF FAME ${hof.year}` : gone ? (p.sex === "F" ? "Ancienne" : "Ancien") + (tid ? " de " + teamName(tid, curSeason()) : p.team ? " de " + p.team : " du club") : tid ? teamName(tid, curSeason()) : "Handball Club de Lille";
+  txt(x, who + (p.poste ? " · " + p.poste : ""), SW / 2, 1150, 44, {c:hof ? "#F5C400" : ink, w:hof ? 800 : 600});
   const keeper = cadres > tirs;
   const tiles = keeper ? [[mj, "matchs"], [arrets, "arrêts"], [cadres ? Math.round(100 * arrets / cadres) + "%" : "–", "d'arrêts"], [mvp, "fois MVP"]]
     : [[mj, "matchs"], [buts, "buts"], [tirs ? Math.round(100 * buts / tirs) + "%" : "–", "de réussite"], [mvp, "fois MVP"]];
