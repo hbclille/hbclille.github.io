@@ -1,0 +1,49 @@
+name: Classement (protournoi)
+
+on:
+  schedule:
+    - cron: "23 9 */2 * *"   # tous les 2 jours vers 10h23 (Paris, heure d'hiver)
+  workflow_dispatch:          # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: classement
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lire protournoi et mettre à jour data/classement.json
+        run: python3 scripts/update_classement.py
+
+      - name: Commit et push si changement
+        id: push
+        run: |
+          if git diff --quiet -- data/classement.json; then
+            echo "Rien à committer."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/classement.json
+          git commit -m "Classement mis à jour (protournoi)"
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Relancer la publication GitHub Pages
+        if: steps.push.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

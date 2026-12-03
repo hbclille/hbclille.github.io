@@ -67,6 +67,8 @@ js/overlay/draw.js    overlay : match affiché, chrono, exclusions
 js/overlay/fx.js      overlay : animations (buts, arrêts, séries, sanctions)
 js/overlay/main.js    overlay : connexion à Firebase (module)
 data/classement.json  classement du championnat (mis à jour tous les 2 jours)
+scripts/update_classement.py  lit protournoi.fr, contrôle et réécrit data/classement.json
+.github/workflows/classement.yml  lance ce script tous les 2 jours (ou à la main : onglet Actions)
 bump.sh               nouvelle version : les pages ouvertes se rechargent et les css/js sont redemandés
 ```
 
