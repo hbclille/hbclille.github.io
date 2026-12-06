@@ -42,8 +42,8 @@ function videoEmbed(url){
 const VKIND = {full:"Match complet", capsule:"Résumé / capsule", clip:"Action"};
 function videosBlock(m){
   const vids = m.videos || [], ed = canDebrief(m) && S.mode !== "pub";
-  if (!vids.length && !ed) return "";
-  return `<div class="section" id="videos"><h3>▶ Replay et vidéos</h3>
+  if (!vids.length && !ed) return "";   // (le bouton robot YouTube n'apparaît que pour ceux qui peuvent ajouter des vidéos)
+  return `<div class="section" id="videos"><h3>▶ Replay et vidéos</h3>${ytRobotBox(m)}
     ${vids.length ? `<div class="vids">${vids.map((v, i) => { const e = videoEmbed(v.url);
       return `<div class="vid">${e ? (mediaOk() ? `<div class="vframe"><iframe src="${esc(e)}" allowfullscreen loading="lazy" title="${esc(v.title || VKIND[v.kind] || "Vidéo")}"></iframe></div>` : `<div class="vframe gate">${mediaGate(esc(v.title || VKIND[v.kind] || "Vidéo"), v.url)}</div>`) : ""}
         <div class="row" style="margin-top:6px"><b>${esc(v.title || VKIND[v.kind] || "Vidéo")}</b><span class="chip">${esc(VKIND[v.kind] || "Vidéo")}</span><a class="btn small sp" href="${esc(v.url)}" target="_blank" rel="noopener">Ouvrir ↗</a>${ed ? `<button class="btn small" data-act="vid-del" data-i="${i}">Retirer</button>` : ""}</div></div>`; }).join("")}</div>` : `<p class="muted">Pas encore de vidéo pour ce match.</p>`}

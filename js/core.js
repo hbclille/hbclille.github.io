@@ -70,6 +70,10 @@ const Store = {
     if (this.fb){ const {fs, db} = this.fb; const snap = await fs.getDocs(fs.collection(db, coll)); return snap.docs.map(d => ({id:d.id, ...d.data()})); }
     return Object.entries(this.local[coll] || {}).map(([id, d]) => ({id, ...d}));
   },
+  async get(coll, id){
+    if (this.fb){ const {fs, db} = this.fb; const d = await fs.getDoc(fs.doc(db, coll, id)); return d.exists() ? {id, ...d.data()} : null; }
+    const d = (this.local[coll] || {})[id]; return d ? {id, ...d} : null;
+  },
   async put(coll, id, data, opt){
     if (S.readOnly && !(opt && opt.self)){ toast("Connecte-toi avec un accès de saisie pour modifier les stats."); throw new Error("ro"); }
     if (coll === "players" && data && "birth" in data){ data = {...data}; delete data.birth; } // jamais de date de naissance complète (fiche publique)
@@ -80,8 +84,8 @@ const Store = {
     }
     (this.local[coll] ||= {})[id] = data; this.saveLocal();
   },
-  async del(coll, id){
-    if (S.readOnly){ toast("Connecte-toi avec un accès de saisie pour modifier les stats."); throw new Error("ro"); }
+  async del(coll, id, opt){
+    if (S.readOnly && !(opt && opt.self)){ toast("Connecte-toi avec un accès de saisie pour modifier les stats."); throw new Error("ro"); }
     if (this.fb){ const {fs, db} = this.fb; try { await fs.deleteDoc(fs.doc(db, coll, id)); } catch(e){ handleWriteError(e); throw e; } return; }
     delete (this.local[coll] || {})[id]; this.saveLocal();
   }

@@ -64,15 +64,18 @@ function viewPlayer(){
       <div class="kpi"><div class="l">Par mi-temps</div><div class="v num" style="font-size:26px">${last.P ? `${last.P.h[0].buts}/${last.P.h[0].tirs} · ${last.P.h[1].buts}/${last.P.h[1].tirs}` : "–"}</div><div class="d">buts / tirs, 1re puis 2e MT</div></div>
       <div class="kpi"><div class="l">Discipline</div><div class="v num">${last.P ? last.P.deux : 0}<span style="font-size:18px"> × 2'</span></div><div class="d">${last.P ? last.P.jaune : 0} jaune · ${last.P ? last.P.rouge : 0} rouge</div></div>`) : "";
   return `<section class="pcardx">
-    <div class="photocol"><div class="photo${shinyCls(p.id)}" aria-label="Photo">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}">` : `<span>${esc(initials(p.name))}</span><small>Photo à venir</small>`}</div>
+    <div class="photocol"><div class="photo${shinyCls(p.id)}${typeof hofOf === "function" && feat("halloffame") && hofOf(pid) ? " hof-photo" : feat("anciens") && p.active === false ? " rip-photo" : ""}" aria-label="Photo">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}">` : `<span>${esc(initials(p.name))}</span><small>Photo à venir</small>`}</div>
       ${!canEditP(p.id) ? "" : `<div class="photobtns">
         <label class="btn small primary">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" data-photo="${p.id}" hidden></label>
         <label class="btn small">Choisir une image<input type="file" accept="image/*" data-photo="${p.id}" hidden></label>
         ${p.photo ? `<button class="btn small ${S.ui.confirm === "ph-" + p.id ? "danger" : ""}" data-act="del-photo" data-id="${p.id}">${S.ui.confirm === "ph-" + p.id ? "Confirmer" : "Retirer la photo"}</button>` : ""}
       </div>`}</div>
     <div class="pinfo">
-      <div class="row" style="gap:8px">${p.num ? `<span class="pnum num">#${esc(p.num)}</span>` : ""}<span class="chip team">${esc(teamIdByName(p.team) ? teamName(teamIdByName(p.team), selSeason()) : p.team || "Équipe à définir")}</span>${p.sex === "F" ? '<span class="chip f">Fille</span>' : `<span class="chip">${sexLabel(p.sex || "H")}</span>`}</div>
+      <div class="row" style="gap:8px">${p.num ? `<span class="pnum num">#${esc(p.num)}</span>` : ""}${feat("anciens") && p.active === false && !teamIdByName(p.team) ? `<span class="chip team">🪦 ${p.sex === "F" ? "Ancienne" : "Ancien"} ${p.team ? "de " + esc(p.team) : "du club"}</span>` : `<span class="chip team">${esc(teamIdByName(p.team) ? teamName(teamIdByName(p.team), selSeason()) : p.team || "Équipe à définir")}</span>`}${p.sex === "F" ? '<span class="chip f">Fille</span>' : `<span class="chip">${sexLabel(p.sex || "H")}</span>`}</div>
       <h1 style="margin-top:6px">${esc(p.name)}</h1>
+      ${typeof hofBand === "function" ? hofBand(pid) : ""}
+      ${feat("anciens") && p.active === false && !(typeof hofOf === "function" && feat("halloffame") && hofOf(pid)) ? `<div class="ripband">🪦 <b>A quitté le club</b>${p.leftSeason ? ` en ${esc(String(p.leftSeason).replace("-", "–"))}` : ""} · ses stats restent gravées ici, et la tribune lui est toujours ouverte.</div>` : ""}
+      ${typeof titlesRow === "function" ? titlesRow(pid) : ""}
       <div class="pmeta">
         <div><span>Poste</span><b>${ph(p.poste || (p.gk ? "Gardien" : ""))}</b></div>
         <div><span>Âge</span><b>${age != null ? age + " ans" : ph("")}</b></div>
@@ -88,18 +91,19 @@ function viewPlayer(){
       ${PUB ? "" : `<label class="f">Nom affiché<input id="pf-name" value="${esc(p.name)}"></label>`}
       <label class="f">Numéro<input id="pf-num" inputmode="numeric" value="${esc(p.num || "")}"></label>
       <label class="f">Poste<select id="pf-poste"><option value="">—</option>${POSTES.map(x => `<option ${p.poste === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-      ${PUB ? "" : `<label class="f">Équipe<select id="pf-team"><option value="">Équipe à définir</option>${TEAMS.map(t => `<option value="${t.id}" ${teamIdByName(p.team) === t.id ? "selected" : ""}>${esc(teamOpt(t.id, selSeason()))}</option>`).join("")}</select></label>`}
+      ${PUB ? "" : `<label class="f">Équipe<select id="pf-team"><option value="">Équipe à définir</option>${p.team && !teamIdByName(p.team) ? `<option value="${esc(p.team)}" selected>${esc(p.team)} (ancienne équipe)</option>` : ""}${TEAMS.map(t => `<option value="${t.id}" ${teamIdByName(p.team) === t.id ? "selected" : ""}>${esc(teamOpt(t.id, selSeason()))}</option>`).join("")}</select></label>`}
       <label class="f">Année de naissance<input id="pf-birth" type="number" inputmode="numeric" min="1940" max="${new Date().getFullYear()}" placeholder="ex. 1992" value="${esc(birthYearOf(p) || "")}"></label>
       <label class="f">Taille (cm)<input id="pf-height" inputmode="numeric" value="${esc(p.height || "")}"></label>
       <label class="f">Poids (kg)<input id="pf-weight" inputmode="numeric" value="${esc(p.weight || "")}"></label>
       <label class="f">Bras fort${handSel('id="pf-hand"', p.hand || "")}</label>
+      ${feat("photos") ? `<label class="f chk" style="grid-column:1/-1"><input type="checkbox" id="pf-notag" ${p.noTag ? "checked" : ""}> Je ne veux pas être tagué·e sur les photos de la galerie</label>` : ""}
     </div>
     <div><button class="btn primary" type="submit">Enregistrer la fiche</button></div>
   </form>` : ""}
   ${feat("partage") ? `<div class="row" style="margin-top:12px">${sharePlayerBtn(pid)}</div>` : ""}
   ${careerBlock(pid)}
-  ${trophyShelf(pid)}
-  ${cardsBlock(pid)}
+  ${feat("anciens") && p.active === false && !(S.allEvents || []).some(e => e.pid === pid) ? "" : trophyShelf(pid) + cardsBlock(pid)}
+  ${playerPhotos(pid)}
   ${!rows.length ? `<div class="section">${filterBar(false)}<div class="empty" style="margin-top:12px"><b>Pas de match saisi pour ${esc(p.name)} ${selSeason() === "all" ? "" : "en " + selSeason().replace("-", "–")}</b><span>Choisis une autre saison ci-dessus ou attends son prochain match.</span></div></div>` : `
   <div class="section"><h2>Dernier match · ${esc(mTeamName(last.m))} – ${esc(last.m.opponent || "")}</h2>
     <div class="muted" style="margin-top:-6px;font-size:13px">${esc(fmtDate(last.m.date))} · score ${last.st.T.us} – ${last.st.T.them} · <a href="#stats-${last.m.id}">stats du match</a></div>

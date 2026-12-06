@@ -11,7 +11,7 @@ function parseHash(){
   }
   if (PUB && h === "nouveau") return {view:"accueil", id:null};
   if (h === "acces" && !isAdmin()) return {view:"connexion", id:null};
-  if (["accueil","saison","effectif","nouveau","connexion","acces","kit","legal"].includes(h)) return {view:h, id:null};
+  if (["accueil","saison","effectif","nouveau","connexion","acces","kit","legal","galerie"].includes(h)) return {view:h, id:null};
   return {view:"accueil", id:null};
 }
 let evUnsub = null, ev2Unsub = null;
@@ -38,7 +38,7 @@ function hashLabel(hs){
     if (mm[1] === "joueur") return "la fiche de " + ((S.players[id] || {}).name || "joueur");
     const m = S.matches[id]; const vs = m ? " " + (m.opponent || "") : "";
     return mm[1] === "stats" ? "stats du match" + vs : mm[1] === "live" ? "la saisie du match" + vs : "les réglages du match"; }
-  return {saison:"la saison", effectif:"l'effectif", nouveau:"la création du match", connexion:"la connexion", acces:"la gestion des accès"}[r] || "le calendrier";
+  return {saison:"la saison", effectif:"l'effectif", nouveau:"la création du match", connexion:"la connexion", galerie:"la galerie", acces:"la gestion des accès"}[r] || "le calendrier";
 }
 function parentHash(){
   const v = S.route.view, id = S.route.id;
@@ -48,7 +48,7 @@ function parentHash(){
 }
 function backBar(){
   const v = S.route.view;
-  if (["accueil","saison","effectif","connexion","acces","direct"].includes(v) && !NAV.stack.length) return "";
+  if (["accueil","saison","effectif","connexion","acces","direct","galerie"].includes(v) && !NAV.stack.length) return "";
   const target = NAV.stack.length ? NAV.stack[NAV.stack.length - 1] : parentHash();
   return `<button class="backbar" data-act="nav-back"><span aria-hidden="true">←</span> ${esc(("Retour à " + hashLabel(target)).replace("Retour à le ", "Retour au ").replace("Retour à les ", "Retour aux "))}</button>`;
 }
@@ -63,7 +63,9 @@ function onRoute(){
     if (id) evUnsub = Store.sub("events", ["matchId", id], docs => { S.events = docs.sort(evSort); S.evLoaded = true; render(); }, () => { S.evLoaded = true; render(); });
   }
   if ((["saison", "joueur", "effectif"].includes(S.route.view) || (S.route.view === "stats" && feat("records"))) && !S.allEvents) loadSeason();   // l'effectif en a besoin pour les joueurs « shiny »
+  if (S.route.view !== "joueur" || (S.ui.framePreview && S.ui.framePreview.pid !== S.route.id)){ S.ui.framePreview = null; S.ui.cardPreview = null; }
   if (S.route.view !== "joueur") S.ui.editP = null;
+  if (S.route.view !== "galerie") S.ui.phFilter = "";
   render(); window.scrollTo(0, 0);
 }
 async function loadSeason(){

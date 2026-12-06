@@ -18,7 +18,7 @@ service cloud.firestore {
       allow update: if verified()
         && exists(/databases/$(database)/documents/links/$(request.auth.token.email))
         && get(/databases/$(database)/documents/links/$(request.auth.token.email)).data.pid == id
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo', 'height', 'weight', 'birth', 'birthYear', 'num', 'poste', 'hand'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo', 'height', 'weight', 'birth', 'birthYear', 'num', 'poste', 'hand', 'noTag'])
         // seule l'année de naissance est gardée (fiche publique) : l'ancienne date complète ne peut qu'être effacée
         && !('birth' in request.resource.data);
     }
@@ -86,6 +86,49 @@ service cloud.firestore {
     match /editors/{email} {
       allow read: if isAdmin() || (verified() && request.auth.token.email == email);
       allow write: if isAdmin();
+    }
+    // galerie photo : réservée aux comptes connectés ; chacun publie, supprime les siennes ; un joueur tagué peut se retirer du tag
+    function linkedPid() { return get(/databases/$(database)/documents/links/$(request.auth.token.email)).data.pid; }
+    match /photos/{id} {
+      allow read: if verified();
+      allow create: if verified()
+        && request.resource.data.keys().hasOnly(['uid', 'by', 'byPid', 'caption', 'pids', 'matchId', 'eventId', 'at', 'thumb', 'w', 'h', 'store', 'url'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() <= 60000
+        && request.resource.data.caption is string && request.resource.data.caption.size() <= 280
+        && request.resource.data.by is string && request.resource.data.by.size() <= 40
+        && request.resource.data.pids is list && request.resource.data.pids.size() <= 30;
+      allow update: if isAdmin()
+        || (verified() && resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'pids', 'matchId', 'eventId'])
+            && request.resource.data.caption is string && request.resource.data.caption.size() <= 280
+            && request.resource.data.pids is list && request.resource.data.pids.size() <= 30)
+        || (verified() && exists(/databases/$(database)/documents/links/$(request.auth.token.email))
+            && linkedPid() in resource.data.pids && !(linkedPid() in request.resource.data.pids)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pids'])
+            && request.resource.data.pids.size() == resource.data.pids.size() - 1);
+      allow delete: if isAdmin() || (verified() && resource.data.uid == request.auth.uid);
+    }
+    // la photo en grand (stockage « inline » dans la base, sans formule payante)
+    match /photoData/{id} {
+      allow read: if verified();
+      allow create: if verified() && request.resource.data.keys().hasOnly(['uid', 'data'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.data is string && request.resource.data.data.size() <= 500000;
+      allow delete: if isAdmin() || (verified() && resource.data.uid == request.auth.uid);
+    }
+    match /photoReacts/{id} {
+      allow read: if verified();
+      allow create, update: if verified() && request.resource.data.keys().hasOnly(['photoId', 'uid', 'r'])
+        && request.resource.data.uid == request.auth.uid && id == request.resource.data.photoId + '_' + request.auth.uid
+        && request.resource.data.r is list && request.resource.data.r.size() <= 4;
+      allow delete: if isAdmin() || (verified() && resource.data.uid == request.auth.uid);
+    }
+    // signalements : visibles seulement par les admins
+    match /photoFlags/{id} {
+      allow create: if verified() && request.resource.data.keys().hasOnly(['photoId', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid && id == request.resource.data.photoId + '_' + request.auth.uid;
+      allow read, delete: if isAdmin();
     }
   }
 }

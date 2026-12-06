@@ -54,6 +54,7 @@ document.addEventListener("click", async ev => {
   const m = S.route.id ? S.matches[S.route.id] : null;
   switch (act){
     case "tab": S.ui.tab = t.dataset.tab; S.ui.confirm = null; render(); break;
+    case "ttl": toast(t.dataset.why); break;
     case "adm-tab": S.ui.admTab = t.dataset.tab; S.ui.confirm = null; try { localStorage.setItem("hbcl-admtab", t.dataset.tab); } catch(e){} render(); window.scrollTo({top:0}); break;
     case "share-result": { const m = S.matches[t.dataset.id]; if (!m) break; t.disabled = true; t.textContent = "Préparation…";
       try { await shareResult(m, S.evMatch === m.id ? S.events : (eventsByMatch()[m.id] || [])); } finally { t.disabled = false; t.textContent = "📸 Partager le résultat"; } break; }
@@ -62,11 +63,13 @@ document.addEventListener("click", async ev => {
     case "vote": await castVote(t.dataset.id, t.dataset.pid); break;
     case "ics": { const m = S.matches[t.dataset.id]; if (m) downloadIcs(m); break; }
     /* gamification : cartes et rétro du mois */
-    case "card-open": cardHost().innerHTML = cardModal(t.dataset.id, t.dataset.k, t.dataset.n != null ? +t.dataset.n : null); break;
+    case "card-open": cardHost().innerHTML = cardModal(t.dataset.id, t.dataset.k, t.dataset.n != null ? +t.dataset.n : null);
+      if (t.dataset.n == null && AUTH.pid === t.dataset.id){ markCardSeen(t.dataset.id, t.dataset.k); const em = t.querySelector(".hc-new"); if (em) em.remove(); } break;
     case "card-preview": S.ui.cardPreview = S.ui.cardPreview === t.dataset.id ? null : t.dataset.id; S.ui.framePreview = null; render(); break;
     case "frame-preview": { const f = S.ui.framePreview; S.ui.framePreview = f && f.pid === t.dataset.id && f.lvl === t.dataset.lvl ? null : {pid:t.dataset.id, lvl:t.dataset.lvl}; render(); break; }
     case "card-close": cardHost().innerHTML = ""; break;
-    case "card-locked": { const c = playerCards(t.dataset.id).find(x => x.key === t.dataset.k); if (c) toast(`Carte « ${esc(c.name)} » : ${c.n}/${c.next} ${c.icon} pour la débloquer`); break; }
+    case "card-locked": { const L = ["🔒 Carte secrète. Personne ne sait comment l'obtenir…", "🔒 Mystère… Certains disent qu'elle se mérite sur le terrain. D'autres, non.", "🔒 Cette carte se cache. Continue de jouer, elle finira peut-être par se montrer.", "🔒 ??? Même Jules ne vend pas la mèche."];
+      toast(L[Math.floor(Math.random() * L.length)]); break; }
     case "recap-open": openRecap(t.dataset.ym || prevYm()); break;
     case "story-close": S.ui.story = null; drawStory(); break;
     case "story-next": storyGo(1); break;
@@ -124,8 +127,10 @@ document.addEventListener("click", async ev => {
       const p = {...S.players[t.dataset.id]}; delete p.id;
       if (act === "toggle-sex") p.sex = ({H:"F", F:"X", X:"H"})[p.sex || "H"] || "H";
       if (act === "toggle-gk") p.gk = !p.gk;
-      if (act === "toggle-active") p.active = p.active === false;
-      try { await Store.put("players", t.dataset.id, p); if (act === "toggle-active") toast(p.active === false ? `${esc(p.name)} archivé·e${S.ui.showArch ? "" : " (masqué·e)"}` : `${esc(p.name)} réactivé·e`); } catch(e){} break; }
+      if (act === "toggle-active"){ p.active = p.active === false;
+        if (p.active === false){ p.leftAt = Date.now(); p.leftSeason = curSeason(); } else { delete p.leftAt; delete p.leftSeason; } }
+      try { await Store.put("players", t.dataset.id, p); if (act === "toggle-active") toast(feat("anciens") ? (p.active === false ? `🪦 ${esc(p.name)} rejoint les anciens` : `↩️ ${esc(p.name)} revient au club !`)
+        : p.active === false ? `${esc(p.name)} archivé·e${S.ui.showArch ? "" : " (masqué·e)"}` : `${esc(p.name)} réactivé·e`); } catch(e){} break; }
     case "sort": { const k = t.dataset.k; S.ui.sort = {k, d:S.ui.sort.k === k ? -S.ui.sort.d : (k === "name" ? 1 : -1)}; render(); break; }
     case "season-refresh": S.allEvents = null; render(); loadSeason(); break;
     case "csv": exportCsv(); break;
@@ -182,6 +187,8 @@ document.addEventListener("click", async ev => {
       const m = S.matches[S.route.id], d = strip(m); delete d.debrief; delete d.debriefBy; delete d.debriefAt;
       try { await Store.put("matches", m.id, d); S.ui.editDebrief = null; toast("Débrief supprimé"); render(); } catch(e){} break; }
     case "roster-team": S.ui.rosterTeam = t.dataset.v; render(); break;
+    case "roster-tab": S.ui.rosterTab = t.dataset.v; render(); break;
+    case "hof-vote": case "hof-cancel": case "hof-remove": await hofAct(act, t); break;
     case "compo-conv": { const m = S.matches[S.route.id], lineup = [...new Set([...(m.lineup || []), t.dataset.id])];
       try { await Store.put("matches", m.id, {...strip(m), lineup, gks:lineup.filter(x => pl(x).gk)}); toast(esc(pl(t.dataset.id).name) + " convoqué·e"); } catch(e){} break; }
     case "compo-rm": { const m = S.matches[S.route.id], c = compoOf(m); c[t.dataset.slot] = c[t.dataset.slot].filter(x => x !== t.dataset.id); await saveCompo(m, c); break; }
@@ -270,6 +277,7 @@ document.addEventListener("input", ev => { const t = ev.target; if (t.dataset.k 
 document.addEventListener("submit", async ev => {
   ev.preventDefault();
   if (ev.target.dataset.form === "prono"){ await savePronoForm(ev.target); return; }
+  if (/^hof-/.test(ev.target.id || "")){ try { await hofSubmit(ev.target.id); } catch(e){ toast("Enregistrement impossible"); } return; }
   if (ev.target.id === "mform"){
     const d = S.ui.draft; if (!d.opponent.trim()){ toast("Indique le nom de l'adversaire."); return; }
     const edit = S.route.view === "edit"; const id = edit ? S.route.id : uid("m");
@@ -341,6 +349,7 @@ document.addEventListener("submit", async ev => {
     const v = x => document.getElementById(x).value.trim();
     const self = PUB && isSelf(id);
     Object.assign(p, {num:v("pf-num"), poste:v("pf-poste"), birthYear:+v("pf-birth") || null, height:v("pf-height"), weight:v("pf-weight"), hand:v("pf-hand")}); delete p.birth;
+    if (document.getElementById("pf-notag")) p.noTag = document.getElementById("pf-notag").checked;
     if (!self){ Object.assign(p, {name:v("pf-name") || p.name, team:v("pf-team")}); if (p.poste === "Gardien") p.gk = true; }
     try { await Store.put("players", id, p, {self}); S.ui.editP = null; toast("Fiche enregistrée"); render(); } catch(e){}
   } else if (ev.target.id === "pform"){

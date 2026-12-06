@@ -16,13 +16,14 @@ const canPlay = () => !!(AUTH.user && AUTH.user.emailVerified);
 const myName = () => (AUTH.pid && S.players[AUTH.pid] && S.players[AUTH.pid].name) || (AUTH.user && (AUTH.user.displayName || (AUTH.user.email || "").split("@")[0])) || "Supporter";
 const pronosOf = mid => (S.pronos || []).filter(p => p.matchId === mid);
 
-/* points : score exact 5, bon vainqueur avec le bon écart 3, bon vainqueur (ou nul) 2 */
+/* points : score exact 5 ; bon résultat et à moins de 5 buts d'écart au total (ex. 30-25 pour 32-27 : 2 + 2 = 4) 3 ;
+   bon résultat (victoire, nul ou défaite) 1 */
 function pronoPts(p, sc){
   if (!sc) return 0;
   if (p.us === sc.us && p.them === sc.them) return 5;
   const s = x => Math.sign(x.us - x.them);
   if (s(p) !== s(sc)) return 0;
-  return p.us - p.them === sc.us - sc.them ? 3 : 2;
+  return Math.abs(p.us - sc.us) + Math.abs(p.them - sc.them) < 5 ? 3 : 1;
 }
 
 function pronoBox(m){
@@ -37,7 +38,7 @@ function pronoBox(m){
       <label><small>${esc(mTeamName(m))}</small><input type="number" inputmode="numeric" min="0" max="80" name="us" value="${mine ? mine.us : ""}" required></label><span>–</span>
       <label><small>${esc(m.opponent || "Adversaire")}</small><input type="number" inputmode="numeric" min="0" max="80" name="them" value="${mine ? mine.them : ""}" required></label>
       <button class="btn small primary">${mine ? "Modifier" : "Valider"}</button></form>
-      <p class="muted" style="font-size:12px;margin:6px 0 0">Score exact : 5 pts · bon vainqueur et bon écart : 3 pts · bon vainqueur : 2 pts. Modifiable jusqu'au coup d'envoi.</p></div>`;
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Score exact : 5 pts · bon résultat à moins de 5 buts près : 3 pts · bon résultat (victoire, nul ou défaite) : 1 pt. Modifiable jusqu'au coup d'envoi.</p></div>`;
   }
   if (!n) return "";
   const sc = m.status === "done" ? (m.score || null) : null;

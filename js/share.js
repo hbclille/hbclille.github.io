@@ -35,6 +35,10 @@ async function shareResult(m, evs){
   await document.fonts.ready;
   const st = matchStats(m, evs), us = st.T.us, them = st.T.them, team = m.team, ink = inkOf(team), acc = accentOf(team);
   const {c, x} = canvasBase(team), logo = await loadImg("img/hbcl.png");
+  // la photo du match la plus réagie de la galerie sert de fond
+  const best = typeof photosReady === "function" && await photosReady() ? (matchPhotos(m)[0] || archivePick(m.id)) : null;
+  const ink2 = best && await photoBackdrop(x, best, team) ? "#F5F1DF" : null;
+  if (ink2) return shareResultOn(c, x, m, evs, logo, best);
   if (logo) x.drawImage(logo, SW / 2 - 110, 120, 220, 220);
   const res = m.derby ? "DERBY" : us > them ? "VICTOIRE" : us < them ? "DÉFAITE" : "MATCH NUL";
   txt(x, fmtDate(m.date) + (m.time ? " · " + hh(m.time) : ""), SW / 2, 420, 40, {c:ink, w:600});
@@ -52,6 +56,24 @@ async function shareResult(m, evs){
   const line = [aw.mvp ? `⭐ MVP : ${pl(aw.mvp.pid).name}` : "", aw.gk ? `🧤 ${pl(aw.gk.pid).name} : ${st.G[aw.gk.pid].arrets} arrêts` : ""].filter(Boolean);
   for (const l of line){ x.save(); x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.roundRect(110, y - 54, SW - 220, 80, 40); x.fill(); x.restore(); txt(x, l, SW / 2, y, 44, {c:"#fff", w:800, max:820}); y += 105; }
   txt(x, "Handball Club de Lille · " + PUBLIC_HOST, SW / 2, SH - 90, 34, {c:ink, w:600});
+  await finish(c, `HBCL-${m.date}-${normTxt(m.opponent || "match")}.png`);
+}
+
+/* même visuel, posé sur une photo du match : texte clair, crédit du photographe */
+async function shareResultOn(c, x, m, evs, logo, ph){
+  const st = matchStats(m, evs), us = st.T.us, them = st.T.them, ink = "#F5F1DF", acc = "#F5C400";
+  x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 18;
+  if (logo) x.drawImage(logo, SW / 2 - 90, 110, 180, 180);
+  const res = m.derby ? "DERBY" : us > them ? "VICTOIRE" : us < them ? "DÉFAITE" : "MATCH NUL";
+  txt(x, fmtDate(m.date) + (m.time ? " · " + hh(m.time) : ""), SW / 2, 370, 40, {c:ink, w:600});
+  txt(x, res, SW / 2, 1080, 150, {f:DISPLAY, w:900, c:acc});
+  txt(x, mTeamName(m).toUpperCase(), SW / 2, 1210, 68, {f:DISPLAY, w:900, c:ink, max:960});
+  txt(x, `${us} – ${them}`, SW / 2, 1450, 240, {f:DISPLAY, w:900, c:ink});
+  txt(x, (m.opponent || "").toUpperCase(), SW / 2, 1560, 68, {f:DISPLAY, w:900, c:ink, max:960});
+  const top = Object.entries(st.P).filter(([, p]) => p.buts).sort((a, b) => byPts(a[1], b[1])).slice(0, 3);
+  if (top.length) txt(x, top.map(([pid, p]) => `${pl(pid).name} ${ptsLab(p)}`).join("  ·  "), SW / 2, 1680, 40, {c:ink, w:700, max:980});
+  txt(x, `📷 ${ph.by || ""}  ·  Handball Club de Lille · ${PUBLIC_HOST}`, SW / 2, SH - 90, 32, {c:ink, w:600, max:980});
+  x.restore();
   await finish(c, `HBCL-${m.date}-${normTxt(m.opponent || "match")}.png`);
 }
 
@@ -95,7 +117,12 @@ async function sharePlayer(pid){
 const siteHost = () => typeof PUBLIC_HOST !== "undefined" ? PUBLIC_HOST : "hbclille.github.io";
 async function shareNext(m){
   await document.fonts.ready;
-  const team = m.team, ink = inkOf(team), acc = accentOf(team), {c, x} = canvasBase(team), logo = await loadImg("img/hbcl.png");
+  const team = m.team, {c, x} = canvasBase(team), logo = await loadImg("img/hbcl.png");
+  // une photo des archives du club en fond (membres connectés, lot photos)
+  const bg = typeof photosReady === "function" && await photosReady() ? archivePick(m.id) : null;
+  const onPhoto = !!(bg && await photoBackdrop(x, bg, team, true));
+  const ink = onPhoto ? "#F5F1DF" : inkOf(team), acc = onPhoto ? "#F5C400" : accentOf(team);
+  if (onPhoto){ x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 16; }
   if (logo) x.drawImage(logo, SW / 2 - 100, 110, 200, 200);
   const k = typeof kickoff === "function" ? kickoff(m) : null, days = k ? Math.round((new Date(m.date) - new Date(todayIso())) / 864e5) : null;
   txt(x, days === 0 ? "C'EST CE SOIR !" : days === 1 ? "C'EST DEMAIN !" : "PROCHAIN MATCH", SW / 2, 420, 92, {f:DISPLAY, w:900, c:acc});

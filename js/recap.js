@@ -88,10 +88,15 @@ function recapSlides(ym){
   }
   if (d.facts.length) slides.push({cls:"st-facts", html:`<small>${L}</small><h2>Les faits marquants</h2>
     ${d.facts.map(([ic, t, v]) => `<div class="st-fact"><span>${ic}</span><div><small>${t}</small><b>${esc(v)}</b></div></div>`).join("")}`});
+  const phs = typeof monthPhotos === "function" && S.photosLoaded ? monthPhotos(ym).slice(0, 4) : [];
+  if (phs.length) slides.push({cls:"st-photos", html:`<small>${L}</small><h2>Le mois en photos</h2>
+    <div class="st-phgrid n${phs.length}">${phs.map(p => `<figure>${typeof phImg === "function" ? phImg(p) : `<img src="${esc(p.thumb)}" alt="">`}<figcaption>📷 ${esc(p.by || "")}${reactsOf(p.id).n ? ` · ${reactsOf(p.id).n} ❤` : ""}</figcaption></figure>`).join("")}</div>
+    <p class="st-foot">Poste les tiennes dans l'onglet Photos !</p>`});
   const donk = d.teams.map(x => x.donkey).filter(Boolean).sort((a, b) => b[1].donkey - a[1].donkey)[0];
   const next = typeof upcomingMatches === "function" ? upcomingMatches().slice(0, 3) : [];
   slides.push({cls:"st-end", html:`<small>${L}</small><h2>À suivre…</h2>
     ${donk ? `<div class="st-fact"><span>🫏</span><div><small>Bonnet d'âne du mois (avec tendresse)</small><b>${esc(pl(donk[0]).name)}</b><em>Le mois prochain, c'est le bon !</em></div></div>` : ""}
+    ${feat("activite") && actWinners()[ym] ? `<div class="st-fact"><span>👑</span><div><small>Supporter du mois (le plus présent sur le site)</small><b>${esc(actWinners()[ym].name)}</b><em>${actWinners()[ym].days} jours de visite · ${fmtDur(actWinners()[ym].seconds)}</em></div></div>` : ""}
     ${next.length ? `<div class="st-next"><small>Prochains matchs</small>${next.map(m => `<div><b>${esc(mTeamName(m))}</b> – ${esc(m.opponent || "")} <span>${esc(fmtDate(m.date))}${m.time ? " · " + esc(m.time.replace(":", "h")) : ""}</span></div>`).join("")}</div>` : ""}
     <p class="st-hint">Allez le HBCL ! 💛🖤</p>`});
   return slides;
@@ -102,6 +107,7 @@ let storyTimer = null;
 function storyHost(){ let h = document.getElementById("stories"); if (!h){ h = document.createElement("div"); h.id = "stories"; document.body.appendChild(h); } return h; }
 async function openRecap(ym){
   if (!S.allEvents) await loadSeason();
+  if (typeof photosReady === "function") await photosReady();
   const slides = recapSlides(ym); if (!slides.length){ toast("Pas de match saisi ce mois-là"); return; }
   S.ui.story = {ym, i:0, slides}; markSeen(ym);
   drawStory(); safeRender();

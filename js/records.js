@@ -47,6 +47,33 @@ function careerBlock(pid){
       <div class="car-badges">${d.list.map(n => `<span class="${t[k] >= n ? "on" : ""}">${n}</span>`).join("")}</div></div>`; }).join("")}</div></div>`;
 }
 
+/* petits titres affichés en haut de la fiche (vétéran, buteur invétéré…), calculés sur toute la carrière au club */
+function playerTitles(pid){
+  if (!feat("records") || !S.allEvents || typeof awardedMatches !== "function") return [];
+  let mj = 0, buts = 0, tirs = 0, arrets = 0, st7 = 0, sb7 = 0, best = 0; const seasons = new Set();
+  for (const {m, st} of awardedMatches()){
+    const P = st.P[pid], G = st.G[pid]; if (!P && !G) continue;
+    mj++; seasons.add(seasonOf(m));
+    if (P){ buts += P.buts; tirs += P.tirs; st7 += P.st || 0; sb7 += P.sb || 0; best = Math.max(best, P.buts); }
+    if (G) arrets += G.arrets;
+  }
+  const T = [];
+  const add = (ok, icon, label, why) => { if (ok) T.push({icon, label, why}); };
+  add(mj >= 100, "🏛️", "Monument du club", `${mj} matchs avec le club`);
+  add(mj >= 50 && mj < 100, "🎖️", "Vétéran", `${mj} matchs avec le club`);
+  add(mj >= 25 && mj < 50, "🧱", "Pilier", `${mj} matchs avec le club`);
+  add(buts >= 100, "🔥", "Buteur invétéré", `${buts} buts au club`);
+  add(buts >= 50 && buts < 100, "🎯", "Gâchette", `${buts} buts au club`);
+  add(arrets >= 200, "🏰", "Muraille", `${arrets} arrêts au club`);
+  add(arrets >= 100 && arrets < 200, "🧤", "Rempart", `${arrets} arrêts au club`);
+  add(tirs >= 30 && buts / tirs >= .7, "🔭", "Sniper", `${Math.round(100 * buts / tirs)} % de réussite sur ${tirs} tirs`);
+  add(st7 >= 5 && sb7 / st7 >= .8, "🧊", "Sang-froid à 7 m", `${sb7} jets de 7 m réussis sur ${st7}`);
+  add(best >= 8, "🎆", "Feu d'artifice", `${best} buts en un seul match`);
+  add(seasons.size >= 3, "💛", "Fidèle", `${seasons.size} saisons au club`);
+  return T.slice(0, 4);
+}
+const titlesRow = pid => { const t = playerTitles(pid); return t.length ? `<div class="ptitles">${t.map(x => `<button class="chip ttl" data-act="ttl" data-why="${esc(x.icon + " " + x.label + " : " + x.why)}" title="${esc(x.why)}">${x.icon} ${esc(x.label)}</button>`).join("")}</div>` : ""; };
+
 /* records du club (selon la saison et l'équipe choisies sur la page Saison) */
 function clubRecords(){
   const list = awardedMatches(m => inFilter(m));

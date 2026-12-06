@@ -16,6 +16,13 @@ if (window.visualViewport) visualViewport.addEventListener("resize", fit);
 try { new ResizeObserver(fit).observe(document.documentElement); } catch(e){}
 setInterval(fit, 250); fit();
 const q = new URLSearchParams(location.search);
+// diagnostic de netteté (&diag=1) : affiche la taille réelle de rendu du widget pendant 20 s, pour savoir si l'appli de stream l'agrandit
+if (q.get("diag")){
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#F5C400;font:700 14px/1.3 system-ui;padding:6px 10px;border-radius:6px";
+  const upd = () => { d.textContent = `widget ${innerWidth}×${innerHeight} · écran ×${devicePixelRatio} → rendu ${Math.round(innerWidth * devicePixelRatio)}×${Math.round(innerHeight * devicePixelRatio)} px`; };
+  upd(); document.body.appendChild(d); addEventListener("resize", upd); setTimeout(() => d.remove(), 20000);
+}
 if (q.get("bg")) document.body.classList.add("test");
 const wrap = document.getElementById("wrap");
 if (q.get("pos")) wrap.classList.add(q.get("pos"));

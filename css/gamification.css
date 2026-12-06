@@ -176,3 +176,32 @@ html.story-open{overflow:hidden}
 .shiny::before{box-shadow:inset 0 0 0 4px #FFE37A,inset 0 0 0 7px #C28A00,inset 0 0 18px rgba(255,220,80,.7)}
 .shiny-donkey::before{box-shadow:inset 0 0 0 4px #E8D7B4,inset 0 0 0 7px #9C7A48}
 
+.st-photos{background:linear-gradient(160deg,#1E2A44,#0f0f0d 70%)}
+.st-phgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:10px 0}
+.st-phgrid.n1{grid-template-columns:1fr}
+.st-phgrid figure{margin:0;position:relative;border-radius:12px;overflow:hidden}
+.st-phgrid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.st-phgrid.n1 img{aspect-ratio:4/5;max-height:52vh}
+.st-phgrid figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+/* star de la galerie : cadre « flash » d'appareil photo */
+.frame-star{position:relative;box-shadow:0 0 0 3px #7FB2F0,0 0 16px 3px rgba(127,178,240,.6)!important;animation:star-flash 3.2s ease-in-out infinite}
+.frame-star::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 4px #DCEBFF,inset 0 0 0 7px #3D6FB0}
+.frame-star::after{content:"📸";position:absolute;top:4px;right:4px;font-size:16px;z-index:2;pointer-events:none;animation:shiny-spark 2.2s ease-in-out infinite}
+@keyframes star-flash{0%,82%,100%{filter:none}86%{filter:brightness(1.9) saturate(.6)}90%{filter:none}93%{filter:brightness(1.6)}}
+@media (prefers-reduced-motion:reduce){.frame-star,.frame-star::after{animation:none}}
+.shinybanner.f-star{background:linear-gradient(90deg,#DCEBFF,#7FB2F0);color:#10233F}
+.hcard.k-phTag,.hcard.k-phShot,.hcard.k-phCover{--bonus:1}
+.ph-star{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;border:2px solid #7FB2F0}
+.ph-star-pic{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:var(--surface-2);font-weight:800}
+.ph-star-pic img{width:100%;height:100%;object-fit:cover}
+.ph-star small{display:block;font-weight:700;color:var(--muted);font-size:12px}.ph-star b{display:block;font-size:17px}.ph-star span{font-size:13px;color:var(--muted)}
+/* cartes secrètes et nouvelles cartes */
+.hcard.secret{filter:none;--c1:#3B3A55;--c2:#24233A;--c3:#16152A;--ink2:#BDB9E8;--panel:#1A1930}
+.hcard.secret .hc-photo{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#2A2945 0 10px,#232240 10px 20px)}
+.hcard.secret .hc-photo > .hc-q{opacity:1;font:900 64px/1 "Big Shoulders Display",Impact,sans-serif;color:#BDB9E8;text-shadow:0 0 18px rgba(189,185,232,.6);animation:q-float 3s ease-in-out infinite}
+.hcard.big.secret .hc-photo > .hc-q{font-size:120px}
+@keyframes q-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hc-next{margin:6px 10px 0;font-size:12px;text-align:center;color:var(--ink2,#ddd)}
+.hc-new{position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(-4deg);background:#E5322D;color:#fff;font:800 10px/1 Inter,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:999px;font-style:normal;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:new-pop 1.6s ease-in-out infinite}
+@keyframes new-pop{0%,100%{transform:translateX(-50%) rotate(-4deg) scale(1)}50%{transform:translateX(-50%) rotate(-4deg) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.hc-q,.hc-new{animation:none}}
