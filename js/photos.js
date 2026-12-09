@@ -466,3 +466,24 @@ function archivePick(seed){
   const items = (S.archive || []).filter(a => a.w && a.h); if (!items.length || !canPlay()) return null;
   const a = items[hashStr(String(seed) + todayIso()) % items.length]; return archiveItem(a.id);
 }
+
+/* point rouge sur l'onglet « Photos » : il y a des photos plus récentes que ta dernière visite de la galerie.
+   Une seule lecture par chargement du site (la photo la plus récente), pour ménager le quota gratuit. */
+let phNewChecked = false;
+const phSeen = () => { try { return +localStorage.getItem("hbcl-ph-seen") || 0; } catch(e){ return 0; } };
+async function checkNewPhotos(){
+  if (phNewChecked || !feat("photos") || !canPlay() || !Store.fb) return; phNewChecked = true;
+  try {
+    const {fs, db} = Store.fb;
+    const snap = await fs.getDocs(fs.query(fs.collection(db, "photos"), fs.orderBy("at", "desc"), fs.limit(1)));
+    S.phLast = snap.docs.length ? (snap.docs[0].data().at || 0) : 0;
+  } catch(e){ return; }
+  galDot();
+}
+function galDot(){
+  const a = document.getElementById("navGal"); if (!a) return;
+  const last = Math.max(S.phLast || 0, ((S.photos || [])[0] || {}).at || 0);
+  if (S.route.view === "galerie" && last > phSeen()){ try { localStorage.setItem("hbcl-ph-seen", String(last)); } catch(e){} }
+  const on = feat("photos") && canPlay() && last > phSeen();
+  a.classList.toggle("has-new", on); on ? a.setAttribute("title", "Nouvelles photos !") : a.removeAttribute("title");
+}

@@ -506,3 +506,9 @@ img,svg,canvas,select,input{max-width:100%}
 .nwlist li.tease{background:color-mix(in srgb,var(--brand) 14%,var(--surface));border:1px dashed color-mix(in srgb,var(--brand) 60%,transparent)}
 .nwlist li.tease .nw-t{font-style:italic}
 .nwlist li.tease small{color:var(--ink);background:var(--brand);color:#111;padding:2px 8px;border-radius:99px;font-size:11px}
+
+/* point rouge « nouvelles photos » sur l'onglet Photos */
+#navGal{position:relative}
+#navGal.has-new::after{content:"";position:absolute;top:4px;right:2px;width:9px;height:9px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px var(--top-bg,#111);animation:galPulse 2s ease-in-out infinite}
+@keyframes galPulse{50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#navGal.has-new::after{animation:none}}

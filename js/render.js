@@ -50,6 +50,7 @@ function render(){
   updateMark();
   try { document.documentElement.style.setProperty("--hdr", document.querySelector(".top").offsetHeight + "px"); } catch(e){}
   updDot(); initTwitch();
+  if (typeof galDot === "function"){ galDot(); checkNewPhotos(); }
   updateBadges();
   // la page Direct suit automatiquement le match dès qu'il commence
   if (S.route.view === "direct" && S.route.directAuto){ const lm = liveMatches()[0]; if ((lm ? lm.id : null) !== (S.route.id || null)){ onRoute(); return; } }
