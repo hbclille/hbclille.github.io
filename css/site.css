@@ -509,6 +509,6 @@ img,svg,canvas,select,input{max-width:100%}
 
 /* point rouge « nouvelles photos » sur l'onglet Photos */
 #navGal{position:relative}
-#navGal.has-new::after{content:"";position:absolute;top:4px;right:2px;width:9px;height:9px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px var(--top-bg,#111);animation:galPulse 2s ease-in-out infinite}
+#navGal.has-new::after{content:"";position:absolute;top:4px;right:2px;width:9px;height:9px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px var(--board);animation:galPulse 2s ease-in-out infinite}
 @keyframes galPulse{50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){#navGal.has-new::after{animation:none}}
