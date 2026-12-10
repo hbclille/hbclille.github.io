@@ -61,7 +61,9 @@ document.addEventListener("click", async ev => {
     case "share-next": { const m = S.matches[t.dataset.id]; if (!m) break; t.disabled = true; t.textContent = "Préparation…"; try { await shareNext(m); } finally { t.disabled = false; t.textContent = "📣 Partager l'annonce"; } break; }
     case "share-player": { t.disabled = true; t.textContent = "Préparation…"; try { await sharePlayer(t.dataset.id); } finally { t.disabled = false; t.textContent = "📸 Partager mes stats"; } break; }
     case "vote": await castVote(t.dataset.id, t.dataset.pid); break;
-    case "ics": { const m = S.matches[t.dataset.id]; if (m) downloadIcs(m); break; }
+    case "ics": S.ui.calSheet = t.dataset.id; renderLayer(); break;
+    case "ics-file": { ev.preventDefault(); const m = S.matches[t.dataset.id]; S.ui.calSheet = null; renderLayer(); if (m) downloadIcs(m); break; }
+    case "cal-done": S.ui.calSheet = null; setTimeout(renderLayer, 0); return;
     /* gamification : cartes et rétro du mois */
     case "card-open": cardHost().innerHTML = cardModal(t.dataset.id, t.dataset.k, t.dataset.n != null ? +t.dataset.n : null);
       if (t.dataset.n == null && AUTH.pid === t.dataset.id){ markCardSeen(t.dataset.id, t.dataset.k); const em = t.querySelector(".hc-new"); if (em) em.remove(); } break;
@@ -75,7 +77,7 @@ document.addEventListener("click", async ev => {
     case "story-next": storyGo(1); break;
     case "story-prev": storyGo(-1); break;
     case "open-sheet": S.ui.sheet = {pid:t.dataset.id, mid:t.dataset.mid || null}; S.ui.seven = false; renderLayer(); break;
-    case "close-sheet": S.ui.sheet = null; renderLayer(); break;
+    case "close-sheet": S.ui.sheet = null; S.ui.calSheet = null; renderLayer(); break;
     case "shot": { const {pid, mid} = S.ui.sheet; S.ui.sheet = null; renderLayer();
       if (mid && twinOf(S.matches[mid])) await derbyShot(mid, pid, t.dataset.res); else await addEvent("tir", t.dataset.res, pid); break; }
     case "sanc": { const {pid, mid} = S.ui.sheet; S.ui.sheet = null; renderLayer(); let res = t.dataset.res;

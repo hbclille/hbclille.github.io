@@ -512,3 +512,11 @@ img,svg,canvas,select,input{max-width:100%}
 #navGal.has-new::after{content:"";position:absolute;top:4px;right:2px;width:9px;height:9px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px var(--board);animation:galPulse 2s ease-in-out infinite}
 @keyframes galPulse{50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){#navGal.has-new::after{animation:none}}
+
+/* choix de l'agenda (bouton 📅) */
+.calopts{display:flex;flex-direction:column;gap:8px}
+.calopt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.calopt:hover{border-color:var(--brand)}
+.calopt b{display:block;font-size:15px}
+.calopt small{color:var(--muted);font-size:13px}
+.calic{font-size:24px;width:30px;text-align:center;flex:none}

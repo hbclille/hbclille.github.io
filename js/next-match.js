@@ -44,11 +44,39 @@ setInterval(() => { for (const el of document.querySelectorAll("[data-countdown]
 /* ---- fichier calendrier (.ics) : s'ouvre dans l'agenda du téléphone ---- */
 const icsEsc = s => String(s || "").replace(/\\/g, "\\\\").replace(/[,;]/g, m => "\\" + m).replace(/\n/g, "\\n");
 const icsDate = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
-function downloadIcs(m){
-  const k = kickoff(m); if (!k) return;
+function calEvent(m){
+  const k = kickoff(m); if (!k) return null;
   const start = m.rdv ? kickoff({...m, time:m.rdv}) : k, end = new Date(k.getTime() + 90 * 60000);
   const title = `🤾 ${mTeamName(m)} – ${m.opponent || ""}`;
   const desc = [m.rdv ? `Rendez-vous à la salle ${hh(m.rdv)}, coup d'envoi ${hh(m.time || "")}` : `Coup d'envoi ${hh(m.time || "")}`, `Suivre le match : ${PUBLIC_URL}#direct`].join("\n");
+  return {start, end, title, desc, where:m.address || m.place || ""};
+}
+/* le choix de l'agenda : Google (et la plupart des Android), Outlook perso ou pro, iPhone / Mac et autres via le fichier .ics */
+const calLinks = m => { const e = calEvent(m); if (!e) return null; const q = o => Object.entries(o).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+  const ol = host => `https://${host}/calendar/0/action/compose?` + q({path:"/calendar/action/compose", rru:"addevent", subject:e.title, startdt:e.start.toISOString(), enddt:e.end.toISOString(), body:e.desc, location:e.where});
+  return {google:"https://calendar.google.com/calendar/render?" + q({action:"TEMPLATE", text:e.title, dates:icsDate(e.start) + "/" + icsDate(e.end), ctz:"Europe/Paris", details:e.desc, location:e.where}),
+    outlook:ol("outlook.live.com"), office:ol("outlook.office.com")}; };
+function calSheetHtml(){
+  const m = S.matches[S.ui.calSheet]; const L = m && calLinks(m); if (!L) return "";
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod|Macintosh/.test(ua) && !/Android/.test(ua), android = /Android/.test(ua);
+  const it = (ic, label, sub, attrs) => `<a class="calopt" ${attrs}><span class="calic">${ic}</span><span><b>${label}</b><small>${sub}</small></span></a>`;
+  const apple = it("🍎", ios ? "iPhone / Mac (Calendrier Apple)" : "Calendrier Apple (iPhone, Mac)", "ouvre le fichier du match dans ton agenda", `href="#" data-act="ics-file" data-id="${m.id}"`);
+  const google = it("🗓️", "Google Agenda", android ? "le plus courant sur Android" : "dans ton navigateur ou l'appli", `href="${L.google}" target="_blank" rel="noopener" data-act="cal-done"`);
+  const opts = [
+    ios ? apple : google, ios ? google : apple,
+    it("📧", "Outlook (hotmail, live, outlook.fr)", "compte Microsoft perso", `href="${L.outlook}" target="_blank" rel="noopener" data-act="cal-done"`),
+    it("💼", "Outlook pro / Office 365", "agenda du boulot ou de l'école", `href="${L.office}" target="_blank" rel="noopener" data-act="cal-done"`),
+    it("📎", "Autre agenda (Samsung, Thunderbird…)", "télécharge le fichier .ics à ouvrir", `href="#" data-act="ics-file" data-id="${m.id}"`)];
+  return `<div class="scrim" data-act="close-sheet"><div class="sheet" role="dialog" aria-label="Ajouter le match à mon agenda" data-stop>
+    <div class="sheet-h"><b>📅 Mon agenda</b></div>
+    <p class="muted" style="margin:6px 0 12px">${esc(mTeamName(m))} – ${esc(m.opponent || "")}, ${esc(dispoDayFr(m))}. Tu utilises quel agenda ?</p>
+    <div class="calopts">${opts.join("")}</div>
+    <button class="btn" style="width:100%;margin-top:12px" data-act="close-sheet">Annuler</button></div></div>`;
+}
+const dispoDayFr = m => m.date ? new Date(m.date + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}) : "";
+function downloadIcs(m){
+  const e = calEvent(m); if (!e) return;
+  const {start, end, title, desc} = e;
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HBCL//Matchs//FR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
     `UID:${m.id}@hbclille.github.io`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART;TZID=Europe/Paris:${icsDate(start)}`, `DTEND;TZID=Europe/Paris:${icsDate(end)}`,
     `SUMMARY:${icsEsc(title)}`, `LOCATION:${icsEsc(m.address || m.place || "")}`, `DESCRIPTION:${icsEsc(desc)}`,

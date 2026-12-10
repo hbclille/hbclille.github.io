@@ -110,6 +110,7 @@ function evText(e){
 
 function renderLayer(){
   const L = $("#layer"); const sh = S.ui.sheet;
+  if (S.ui.calSheet && typeof calSheetHtml === "function"){ L.innerHTML = calSheetHtml() + toastHtml(); return; }
   if (!sh || S.route.view !== "live"){ L.innerHTML = toastHtml(); return; }
   const m = S.matches[S.route.id]; const p = pl(sh.pid); const c = clockOf(m);
   L.innerHTML = `<div class="scrim" data-act="close-sheet"><div class="sheet" role="dialog" aria-label="Action pour ${esc(p.name)}" data-stop>
