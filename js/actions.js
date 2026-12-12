@@ -183,6 +183,8 @@ document.addEventListener("click", async ev => {
     case "idea-st": { const {fs, db} = Store.fb || {}; if (fs) try { await fs.updateDoc(fs.doc(db, "ideas", t.dataset.id), {status:t.dataset.st}); } catch(e){ toast("Modification impossible"); } break; }
     case "idea-del": { const id = t.dataset.id; if (S.ui.confirm !== "id-" + id){ S.ui.confirm = "id-" + id; render(); break; } S.ui.confirm = null;
       const {fs, db} = Store.fb || {}; if (fs) try { await fs.deleteDoc(fs.doc(db, "ideas", id)); toast("Idée supprimée"); } catch(e){ toast("Suppression impossible"); } break; }
+    case "tag-pick": tagPick(t); break;
+    case "tag-auto": { const ta = $("#db-text"), r = autoTag(ta.value, S.matches[S.route.id]); ta.value = r.txt; toast(r.n ? `✨ ${r.n} tag${r.n > 1 ? "s" : ""} ajouté${r.n > 1 ? "s" : ""}, vérifie avant d'enregistrer` : "Aucun joueur du match trouvé dans le texte"); break; }
     case "debrief-edit": S.ui.editDebrief = S.route.id; render(); break;
     case "debrief-cancel": S.ui.editDebrief = null; render(); break;
     case "debrief-del": { if (S.ui.confirm !== "dbdel"){ S.ui.confirm = "dbdel"; render(); break; } S.ui.confirm = null;
@@ -275,7 +277,7 @@ document.addEventListener("change", async ev => {
   if (t.dataset.k && S.ui.draft){ S.ui.draft[t.dataset.k] = t.type === "checkbox" ? t.checked : t.type === "number" ? +t.value : t.value;
     if (t.id === "f-date" && seasonFromDate(t.value)){ S.ui.draft.season = seasonFromDate(t.value); const fs = document.getElementById("f-season"); if (fs){ if (![...fs.options].some(o => o.value === S.ui.draft.season)) fs.add(new Option(S.ui.draft.season.replace("-", "–"), S.ui.draft.season)); fs.value = S.ui.draft.season; } } }
 });
-document.addEventListener("input", ev => { const t = ev.target; if (t.dataset.k && S.ui.draft && t.type !== "checkbox") S.ui.draft[t.dataset.k] = t.type === "number" ? +t.value : t.value; });
+document.addEventListener("input", ev => { const t = ev.target; if (t.id === "db-text" && typeof tagSuggest === "function" && feat("tags")) tagSuggest(t); if (t.dataset.k && S.ui.draft && t.type !== "checkbox") S.ui.draft[t.dataset.k] = t.type === "number" ? +t.value : t.value; });
 document.addEventListener("submit", async ev => {
   ev.preventDefault();
   if (ev.target.dataset.form === "prono"){ await savePronoForm(ev.target); return; }
@@ -339,7 +341,9 @@ document.addEventListener("submit", async ev => {
     await sendIdea();
   } else if (ev.target.id === "debriefform"){
     const m = S.matches[S.route.id], txt = $("#db-text").value.trim();
-    try { await Store.put("matches", m.id, {...strip(m), debrief:txt, debriefBy:$("#db-by").value.trim(), debriefAt:Date.now()}); S.ui.editDebrief = null; toast("Débrief enregistré"); render(); } catch(e){}
+    const sel = $("#db-pid"), pid = sel ? sel.value : "", by = sel ? (pid ? pl(pid).name : (m.debriefPid ? "" : m.debriefBy || "")) : $("#db-by").value.trim();
+    const d = {...strip(m), debrief:txt, debriefBy:by, debriefAt:Date.now()}; if (sel){ if (pid) d.debriefPid = pid; else delete d.debriefPid; }
+    try { await Store.put("matches", m.id, d); S.ui.editDebrief = null; toast("Débrief enregistré"); render(); } catch(e){}
   } else if (ev.target.id === "siteform"){
     try { const sd = {...(S.site || {}), twitch:$("#tw-chan").value.trim()}; delete sd.id; await Store.put("config", "site", sd); toast("Chaîne Twitch enregistrée"); } catch(e){}
   } else if (ev.target.id === "teamsform"){

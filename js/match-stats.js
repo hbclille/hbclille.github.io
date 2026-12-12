@@ -39,7 +39,7 @@ function viewStats(){
     <h1>${esc(mTeamName(m))} ${sc.us} – ${sc.them} ${esc(m.opponent || "")}</h1></div>
     <div class="row sp">${m.debrief || canDebrief(m) ? `<a class="btn small ${m.debrief ? "primary" : ""}" href="#debrief-${m.id}">${m.debrief ? "📝 Lire le débrief" : "+ Débrief"}</a>` : ""}${PUB ? "" : `<a class="btn small" href="#live-${m.id}">Saisie</a><button class="btn small" data-act="csv">Exporter CSV</button>`}</div></div>
   ${(m.videos || []).length ? `<a class="debrief-teaser" href="#stats-${m.id}" data-act="goto-videos"><b>▶ Replay disponible</b><span>${(m.videos || []).map(v => esc(v.title || VKIND[v.kind] || "Vidéo")).join(" · ")}</span><u>Voir la vidéo</u></a>` : ""}
-  ${m.debrief ? `<a class="debrief-teaser" href="#debrief-${m.id}"><b>📝 Débrief${m.debriefBy ? " de " + esc(m.debriefBy) : ""}</b><span>${esc(m.debrief.replace(/\s+/g, " ").slice(0, 220))}${m.debrief.length > 220 ? "…" : ""}</span><u>Lire la suite</u></a>` : ""}
+  ${m.debrief ? `<a class="debrief-teaser" href="#debrief-${m.id}"><b>📝 Débrief${m.debriefBy ? " de " + esc(m.debriefBy) : ""}</b><span>${esc(m.debrief.replace(/@/g, "").replace(/\s+/g, " ").slice(0, 220))}${m.debrief.length > 220 ? "…" : ""}</span><u>Lire la suite</u></a>` : ""}
   ${videosBlock(m)}
   ${isPlayed(m) && S.events.length && feat("partage") ? `<div class="row" style="margin-top:12px">${shareResultBtn(m)}</div>` : ""}
   ${isPlayed(m) ? awardsBlock(m, S.events) : ""}

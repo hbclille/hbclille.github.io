@@ -57,7 +57,8 @@ function videosBlock(m){
 /* ---- débrief du match (texte libre, écrit par le liveur, un capitaine ou un admin) ---- */
 const canDebrief = m => !PUB && (isAdmin() || AUTH.role === "editor" || S.mode === "local");
 function debriefHtml(t){
-  return esc(t || "").split(/\n{2,}/).map(par => `<p>${par.replace(/\n/g, "<br>").replace(/^(#+\s*)(.*)$/, "<b>$2</b>")}</p>`).join("");
+  const h = esc(t || "").split(/\n{2,}/).map(par => `<p>${par.replace(/\n/g, "<br>").replace(/^(#+\s*)(.*)$/, "<b>$2</b>")}</p>`).join("");
+  return typeof mentionLinks === "function" ? mentionLinks(h) : h;
 }
 function viewDebrief(){
   const m = S.matches[S.route.id];
@@ -67,12 +68,13 @@ function viewDebrief(){
   <h1>${esc(mTeamName(m))} ${sc.us ?? "–"} – ${sc.them ?? "–"} ${esc(m.opponent || "")}</h1>
   <div class="row" style="margin-top:6px"><a class="btn small" href="#stats-${m.id}">Stats du match</a>${canDebrief(m) && !ed ? `<button class="btn small primary" data-act="debrief-edit">${m.debrief ? "Modifier le débrief" : "Écrire le débrief"}</button>` : ""}</div>
   ${ed ? `<form class="form" id="debriefform" style="margin-top:14px">
-      <label class="f">Rédigé par<input id="db-by" value="${esc(m.debriefBy || (S.players[AUTH.pid] || {}).name || "")}" placeholder="ex. Saucisse"></label>
-      <label class="f">Débrief<textarea id="db-text" rows="18" style="min-height:320px;font:inherit;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" placeholder="Colle ou écris le débrief ici. Laisse une ligne vide entre deux paragraphes.">${esc(m.debrief || "")}</textarea></label>
+      ${feat("tags") ? authorSelect(m) : `<label class="f">Rédigé par<input id="db-by" value="${esc(m.debriefBy || (S.players[AUTH.pid] || {}).name || "")}" placeholder="ex. Saucisse"></label>`}
+      <label class="f">Débrief<textarea id="db-text" rows="18" style="min-height:320px;font:inherit;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" placeholder="Colle ou écris le débrief ici. Laisse une ligne vide entre deux paragraphes.${feat("tags") ? " Tape @ pour taguer un joueur." : ""}">${esc(m.debrief || "")}</textarea></label>
+      ${feat("tags") ? `<div id="tag-sug" class="tag-sug"></div><div class="row" style="margin:-4px 0 10px"><button type="button" class="btn small" data-act="tag-auto">✨ Taguer automatiquement les joueurs du match</button><span class="muted" style="font-size:13px">ou tape @ suivi du prénom</span></div>` : ""}
       <div class="row"><button class="btn primary" type="submit">Enregistrer</button><button type="button" class="btn" data-act="debrief-cancel">Annuler</button>${m.debrief ? `<button type="button" class="btn sp ${S.ui.confirm === "dbdel" ? "danger" : ""}" data-act="debrief-del">${S.ui.confirm === "dbdel" ? "Confirmer la suppression" : "Supprimer le débrief"}</button>` : ""}</div>
     </form>`
   : m.debrief ? `<article class="debrief">${debriefHtml(m.debrief)}
-      <footer class="muted">${m.debriefBy ? "Débrief de " + esc(m.debriefBy) : ""}${m.debriefAt ? " · " + new Date(m.debriefAt).toLocaleDateString("fr-FR") : ""}</footer></article>`
+      <footer class="muted">${m.debriefBy || m.debriefPid ? "Débrief de " + (typeof debriefAuthor === "function" && feat("tags") ? debriefAuthor(m) : esc(m.debriefBy)) : ""}${m.debriefAt ? " · " + new Date(m.debriefAt).toLocaleDateString("fr-FR") : ""}</footer></article>`
   : `<div class="empty" style="margin-top:16px"><b>Pas encore de débrief pour ce match</b>${canDebrief(m) ? `<span>Colle ici le compte rendu de la personne chargée du débrief.</span>` : `<span>Il sera publié ici après le match.</span>`}</div>`}`;
 }
 async function saveCompo(m, c){

@@ -214,3 +214,9 @@ a.record:hover{border-color:var(--ink)}
 img.ph-wait{background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:phshimmer 1.2s linear infinite;min-height:160px}
 @keyframes phshimmer{to{background-position:-200% 0}}
 .ph-loadmore{max-width:620px;margin:16px auto;display:flex;align-items:center;justify-content:center;gap:12px}
+
+/* lot tags : @Joueur dans les débriefs */
+.mention{color:var(--brand-ink,var(--ink));background:color-mix(in srgb,var(--brand) 28%,transparent);padding:0 4px;border-radius:5px;font-weight:700;text-decoration:none}
+.mention:hover{background:var(--brand)}
+.tag-sug{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 8px}
+.tag-sug:empty{display:none}
