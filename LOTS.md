@@ -12,6 +12,7 @@ et « livrer » un lot = passer sa ligne à `true` (et publier ses règles Fireb
 | Interrupteur | Contenu | Règles Firebase | Statut |
 |---|---|---|---|
 | `tags` | Débrief : « @Joueur » devient un lien surligné vers sa fiche (suggestions en tapant @, bouton « Taguer automatiquement les joueurs du match » pour un débrief collé) ; « Rédigé par » en liste déroulante des joueurs (équipe du match d'abord), nom cliquable | prod (12/12) | aucune règle |
+| `statsvisu` | « Partager le résultat » ouvre un choix : le visuel actuel, une story « Les stats du match » (score, mi-temps, réussite au tir, arrêts, buts de filles / 7 m, tableau buteurs-tirs-points, gardiens, MVP), ou les deux d'un coup | prod (16/12) | aucune règle |
 | `gamification` | trophées du match, palmarès, cartes (bronze/argent/or), cadres photo et shiny, rétro du mois en stories + pastilles | non | prêt |
 | `prochain` | encart « prochain match » avec compte à rebours, ajout au calendrier (.ics avec rappel) | non | **en prod le 01/12/2026** |
 | `partage` | visuels story 1080×1920 : résultat du match, stats de saison d'un joueur | non | **en prod le 01/12/2026** |

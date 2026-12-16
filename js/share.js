@@ -22,16 +22,26 @@ function txt(x, s, X, Y, size, opt = {}){
   let t = String(s); if (opt.max) while (x.measureText(t).width > opt.max && t.length > 3) t = t.slice(0, -2) + "…";
   x.fillText(t, X, Y);
 }
-async function finish(c, name){
-  const blob = await new Promise(r => c.toBlob(r, "image/png"));
-  const file = new File([blob], name, {type:"image/png"});
-  if (navigator.canShare && navigator.canShare({files:[file]})){ try { await navigator.share({files:[file], title:"HBCL"}); return; } catch(e){ if (e.name === "AbortError") return; } }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast("📸 Image téléchargée : prête à poster en story");
+async function finish(c, name){ return finishMany([{c, name}]); }
+/* une ou plusieurs images : partage natif du téléphone (WhatsApp, Instagram…), sinon téléchargement */
+async function finishMany(list){
+  const files = [];
+  for (const {c, name} of list){ const blob = await new Promise(r => c.toBlob(r, "image/png")); files.push(new File([blob], name, {type:"image/png"})); }
+  if (navigator.canShare && navigator.canShare({files})){ try { await navigator.share({files, title:"HBCL"}); return; } catch(e){ if (e.name === "AbortError") return; } }
+  files.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, i * 400));
+  toast(files.length > 1 ? `📸 ${files.length} images téléchargées : prêtes à poster en story` : "📸 Image téléchargée : prête à poster en story");
 }
 
-/* ---- résultat d'un match ---- */
-async function shareResult(m, evs){
+/* ---- résultat d'un match : which = "visuel" (défaut), "stats" ou "deux" ---- */
+async function shareResult(m, evs, which){
+  await document.fonts.ready;
+  const list = [];
+  if (which !== "stats") list.push(await resultCanvas(m, evs));
+  if (which === "stats" || which === "deux") list.push(await statsCanvas(m, evs));
+  await finishMany(list);
+}
+async function resultCanvas(m, evs){
   await document.fonts.ready;
   const st = matchStats(m, evs), us = st.T.us, them = st.T.them, team = m.team, ink = inkOf(team), acc = accentOf(team);
   const {c, x} = canvasBase(team), logo = await loadImg("img/hbcl.png");
@@ -56,7 +66,7 @@ async function shareResult(m, evs){
   const line = [aw.mvp ? `⭐ MVP : ${pl(aw.mvp.pid).name}` : "", aw.gk ? `🧤 ${pl(aw.gk.pid).name} : ${st.G[aw.gk.pid].arrets} arrêts` : ""].filter(Boolean);
   for (const l of line){ x.save(); x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.roundRect(110, y - 54, SW - 220, 80, 40); x.fill(); x.restore(); txt(x, l, SW / 2, y, 44, {c:"#fff", w:800, max:820}); y += 105; }
   txt(x, "Handball Club de Lille · " + PUBLIC_HOST, SW / 2, SH - 90, 34, {c:ink, w:600});
-  await finish(c, `HBCL-${m.date}-${normTxt(m.opponent || "match")}.png`);
+  return {c, name:`HBCL-${m.date}-${normTxt(m.opponent || "match")}.png`};
 }
 
 /* même visuel, posé sur une photo du match : texte clair, crédit du photographe */
@@ -74,7 +84,58 @@ async function shareResultOn(c, x, m, evs, logo, ph){
   if (top.length) txt(x, top.map(([pid, p]) => `${pl(pid).name} ${ptsLab(p)}`).join("  ·  "), SW / 2, 1680, 40, {c:ink, w:700, max:980});
   txt(x, `📷 ${ph.by || ""}  ·  Handball Club de Lille · ${PUBLIC_HOST}`, SW / 2, SH - 90, 32, {c:ink, w:600, max:980});
   x.restore();
-  await finish(c, `HBCL-${m.date}-${normTxt(m.opponent || "match")}.png`);
+  return {c, name:`HBCL-${m.date}-${normTxt(m.opponent || "match")}.png`};
+}
+
+/* ---- stats résumées du match (lot « statsvisu ») : score, mi-temps, 4 chiffres clés, tableau des buteurs, gardiens ---- */
+async function statsCanvas(m, evs){
+  const st = matchStats(m, evs), T = st.T, team = m.team, ink = inkOf(team), acc = accentOf(team);
+  const {c, x} = canvasBase(team), logo = await loadImg("img/hbcl.png");
+  const box = (X, Y, W, H, a = .16) => { x.save(); x.fillStyle = `rgba(0,0,0,${a})`; x.beginPath(); x.roundRect(X, Y, W, H, 28); x.fill(); x.restore(); };
+  const pct = (a, b) => b ? Math.round(100 * a / b) + " %" : "–";
+  if (logo) x.drawImage(logo, 80, 80, 130, 130);
+  txt(x, "LES STATS DU MATCH", 240, 140, 58, {f:DISPLAY, w:900, c:acc, a:"left"});
+  txt(x, fmtDate(m.date) + (m.place ? " · " + m.place : ""), 240, 192, 34, {c:ink, w:600, a:"left", max:760});
+  // score
+  txt(x, mTeamName(m).toUpperCase(), SW / 2, 330, 56, {f:DISPLAY, w:900, c:ink, max:960});
+  txt(x, `${T.us} – ${T.them}`, SW / 2, 540, 210, {f:DISPLAY, w:900, c:ink});
+  txt(x, (m.opponent || "").toUpperCase(), SW / 2, 630, 56, {f:DISPLAY, w:900, c:ink, max:960});
+  const mt = st.cum[st.H - 1]; if (mt) txt(x, `Mi-temps : ${mt.us} – ${mt.them}`, SW / 2, 700, 38, {c:ink, w:700});
+  // 4 chiffres clés
+  const sevT = Object.values(st.P).reduce((s, p) => s + p.st, 0), sevB = Object.values(st.P).reduce((s, p) => s + p.sb, 0);
+  const deux = Object.values(st.P).reduce((s, p) => s + (p.deux || 0), 0);
+  const tiles = [
+    ["RÉUSSITE AU TIR", pct(T.goals, T.shots), `${T.goals} buts sur ${T.shots} tirs`],
+    ["ARRÊTS", pct(T.saves, T.faced), `${T.saves} arrêts sur ${T.faced} tirs cadrés`],
+    st.dbl && st.gF ? ["BUTS DE FILLES", String(st.gF), `soit ${st.gF * 2} pts au score`] : ["JETS DE 7 M", sevT ? `${sevB}/${sevT}` : "–", sevT ? "jets de 7 m marqués" : "aucun jet de 7 m"],
+    st.dbl && st.gF ? ["JETS DE 7 M", sevT ? `${sevB}/${sevT}` : "–", sevT ? "jets de 7 m marqués" : "aucun jet de 7 m"] : ["EXCLUSIONS", String(deux), deux > 1 ? "exclusions de 2 min" : "exclusion de 2 min"]];
+  tiles.forEach(([lab, big, small], i) => { const X = 70 + (i % 2) * 480, Y = 760 + Math.floor(i / 2) * 250; box(X, Y, 460, 230);
+    txt(x, lab, X + 230, Y + 56, 30, {c:ink, w:700}); txt(x, big, X + 230, Y + 156, 96, {f:DISPLAY, w:900, c:acc === ink ? ink : acc}); txt(x, small, X + 230, Y + 205, 28, {c:ink, w:600, max:420}); });
+  // tableau des buteurs
+  let y = 1310; const rows = Object.entries(st.P).filter(([, p]) => p.tirs).sort((a, b) => byPts(a[1], b[1])).slice(0, 6);
+  if (rows.length){ box(70, y - 10, SW - 140, 80 + rows.length * 62);
+    txt(x, "JOUEUR", 110, y + 42, 26, {c:ink, w:700, a:"left"}); txt(x, "BUTS / TIRS", 760, y + 42, 26, {c:ink, w:700}); txt(x, "PTS", 940, y + 42, 26, {c:ink, w:700}); y += 100;
+    for (const [pid, p] of rows){ txt(x, pl(pid).name, 110, y, 40, {c:ink, w:700, a:"left", max:540}); txt(x, `${p.buts} / ${p.tirs}`, 760, y, 40, {c:ink, w:800}); txt(x, String(p.pts || p.buts), 940, y, 40, {c:ink, w:900}); y += 62; }
+    y += 40; }
+  // gardiens + MVP
+  const gks = Object.entries(st.G).filter(([pid, g]) => pid !== "_" && g.cadres).map(([pid, g]) => `🧤 ${pl(pid).name} ${g.arrets}/${g.cadres} (${pct(g.arrets, g.cadres)})`);
+  const aw = matchAwards(m, evs);
+  const lines = [...gks, aw.mvp ? `⭐ MVP : ${pl(aw.mvp.pid).name}` : ""].filter(Boolean).slice(0, 3);
+  for (const l of lines){ if (y > SH - 170) break; txt(x, l, SW / 2, y, 40, {c:ink, w:800, max:940}); y += 62; }
+  txt(x, "Handball Club de Lille · " + PUBLIC_HOST, SW / 2, SH - 80, 32, {c:ink, w:600});
+  return {c, name:`HBCL-${m.date}-${normTxt(m.opponent || "match")}-stats.png`};
+}
+/* le choix au clic sur « Partager le résultat » */
+function shareSheetHtml(){
+  const m = S.matches[S.ui.shareSheet]; if (!m) return "";
+  const it = (ic, label, sub, w) => `<button class="calopt" data-act="share-pick" data-w="${w}" data-id="${m.id}"><span class="calic">${ic}</span><span><b>${label}</b><small>${sub}</small></span></button>`;
+  return `<div class="scrim" data-act="close-sheet"><div class="sheet" role="dialog" aria-label="Partager le résultat" data-stop>
+    <div class="sheet-h"><b>📸 Partager le résultat</b></div>
+    <p class="muted" style="margin:6px 0 12px">${esc(mTeamName(m))} – ${esc(m.opponent || "")}. Format story, prêt pour WhatsApp ou Instagram.</p>
+    <div class="calopts">${it("🖼️", "Le visuel du résultat", "score, buteurs, MVP (avec la photo du match s'il y en a une)", "visuel")}
+      ${it("📊", "Les stats résumées", "tirs, arrêts, 7 m, tableau des buteurs, gardiens", "stats")}
+      ${it("✨", "Les deux d'un coup", "deux images à poster ensemble", "deux")}</div>
+    <button class="btn" style="width:100%;margin-top:12px" data-act="close-sheet">Annuler</button></div></div>`;
 }
 
 /* ---- stats de la saison d'un joueur ---- */

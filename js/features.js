@@ -14,7 +14,8 @@ const LOTS = {
   aide:         true,   // bulles d'aide à la première visite de chaque page, bouton « ? » pour les revoir
   anciens:      false,  // « Les anciens » : joueurs partis du club, à part dans l'effectif (version 🪦), fiche toujours accessible
   halloffame:   false,  // Hall of Fame : un ancien élu chaque saison par les membres (Effectif > 🏛️) ; règles hofVotes
-  tags:         true,   // débrief : @Joueur cliquable vers sa fiche, suggestions, tag auto ; « Rédigé par » en liste déroulante
+  tags:         true,
+  statsvisu:    true,   // « Partager le résultat » : choix entre le visuel, les stats résumées ou les deux   // débrief : @Joueur cliquable vers sa fiche, suggestions, tag auto ; « Rédigé par » en liste déroulante
   youtube:      false,  // bouton « Publier sur YouTube » (robot GitHub : replay Twitch → match complet + résumé) ; règles ytjobs
 };
 const ON_TEST = /^\/dev(\/|$)/.test(location.pathname) || location.hostname === "localhost";   // localhost : tests automatiques

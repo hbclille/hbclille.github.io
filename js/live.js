@@ -110,6 +110,7 @@ function evText(e){
 
 function renderLayer(){
   const L = $("#layer"); const sh = S.ui.sheet;
+  if (S.ui.shareSheet && typeof shareSheetHtml === "function"){ L.innerHTML = shareSheetHtml() + toastHtml(); return; }
   if (S.ui.calSheet && typeof calSheetHtml === "function"){ L.innerHTML = calSheetHtml() + toastHtml(); return; }
   if (!sh || S.route.view !== "live"){ L.innerHTML = toastHtml(); return; }
   const m = S.matches[S.route.id]; const p = pl(sh.pid); const c = clockOf(m);
