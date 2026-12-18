@@ -53,6 +53,8 @@ const TIPS = {
 const TIP = {view:null, steps:[], i:0, timer:null, shown:new Set()};
 const tipsSeen = () => { try { return JSON.parse(localStorage.getItem("hbcl-tips") || "{}"); } catch(e){ return {}; } };
 function tipsMark(view){ try { const s = tipsSeen(); s[view] = TIPS_VER[view] || 1; localStorage.setItem("hbcl-tips", JSON.stringify(s)); } catch(e){} }
+/* l'appareil peut-il retenir que l'aide a été vue ? (pas toujours dans le site du club intégré, ou en navigation privée) */
+const tipsCanStore = (() => { let ok = null; return () => { if (ok === null){ try { localStorage.setItem("hbcl-tips-t", "1"); ok = localStorage.getItem("hbcl-tips-t") === "1"; localStorage.removeItem("hbcl-tips-t"); } catch(e){ ok = false; } } return ok; }; })();
 const visibleEl = sel => [...document.querySelectorAll(sel)].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) || null;
 
 /* appelé après chaque affichage : lance l'aide de la page si elle n'a jamais été vue */
@@ -60,6 +62,7 @@ function tipsHook(){
   if (!feat("aide")) return;
   tipsFab();
   const v = S.route.view; if (!TIPS[v] || TIP.view || TIP.shown.has(v)) return;
+  if (!tipsCanStore()) return;   // sans mémoire, l'aide reviendrait à chaque rechargement : seulement via le bouton « ? »
   if ((tipsSeen()[v] || 0) >= (TIPS_VER[v] || 1)) return;
   if (S.ui.story || S.ui.lb || S.ui.sheet || document.querySelector(".ideamodal, .cardscrim")) return;
   clearTimeout(TIP.timer);
@@ -69,6 +72,7 @@ function tipsStart(v, replay){
   const steps = TIPS[v]().filter(st => !st.s || visibleEl(st.s));
   if (!steps.length || (!replay && steps.length === 1 && !steps[0].s && v !== "accueil")) return;
   TIP.view = v; TIP.steps = steps; TIP.i = 0; TIP.shown.add(v);
+  if (!replay) tipsMark(v);   // vue dès qu'elle s'affiche : un rechargement ou un changement de page ne la relance plus
   tipsDraw();
 }
 function tipsHost(){ let h = document.getElementById("tips"); if (!h){ h = document.createElement("div"); h.id = "tips"; document.body.appendChild(h); } return h; }
