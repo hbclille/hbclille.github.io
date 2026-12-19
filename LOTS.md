@@ -49,4 +49,4 @@ et « livrer » un lot = passer sa ligne à `true` (et publier ses règles Fireb
 
 
 Note 06/12 : les règles en ligne sur la prod ne contiennent PAS les blocs pronos/votes (jamais publiés) ; le fichier firestore.rules de la prod les contient pour plus tard.
-| Accès > Comptes en difficulté : bouton « Renvoyer un lien de validation » pour un compte à l'e-mail pas validé (envoie le lien « choisir un mot de passe », qui valide aussi l'e-mail ; Firebase ne permet pas à un admin de renvoyer l'e-mail de validation d'un autre compte) | en attente | 2026-12-19 | | correctif admin, aucune règle |
+| Accès > Comptes en difficulté : bouton « Renvoyer un lien de validation » pour un compte à l'e-mail pas validé (envoie le lien « choisir un mot de passe », qui valide aussi l'e-mail ; Firebase ne permet pas à un admin de renvoyer l'e-mail de validation d'un autre compte) | prod | 2026-12-19 | 2026-12-19 | correctif admin, aucune règle |
