@@ -41,7 +41,7 @@ function viewAccess(){
     .sort((a, b) => (b.last || 0) - (a.last || 0));
   const helpMail = x => `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent("Ton compte sur le site du HBCL")}&body=${encodeURIComponent(x.verified
     ? `Salut ! Ton e-mail est bien validé sur ${PUBLIC_HOST}, mais ta demande d'accès n'est pas encore partie. Connecte-toi, va dans « Mon compte » et remplis le petit formulaire (équipe, poste) pour que je puisse relier ta fiche joueur.\n\nJules`
-    : `Salut ! Ton compte sur ${PUBLIC_HOST} est créé mais ton e-mail n'est pas encore validé. Regarde dans tes spams / courrier indésirable : l'e-mail vient de noreply@hbcl-stats.firebaseapp.com. Sinon, connecte-toi puis « Renvoyer l'e-mail », ou utilise « Mot de passe oublié ? ». Si rien n'arrive, recrée un compte avec une adresse Gmail.\n\nJules`)}`;
+    : `Salut ! Ton compte sur ${PUBLIC_HOST} est créé mais ton e-mail n'est pas encore validé. Regarde dans tes spams / courrier indésirable : l'e-mail vient de noreply@hbcl-stats.firebaseapp.com. ${(S.ui.stuckSent || {})[x.email] ? "Je viens aussi de t'envoyer un lien pour choisir un mot de passe : en t'en servant, ton e-mail sera validé." : "Connecte-toi puis « Renvoyer l'e-mail », ou utilise « Mot de passe oublié ? » : choisir un nouveau mot de passe valide aussi ton e-mail."} Si rien n'arrive, recrée un compte avec une adresse Gmail.\n\nJules`)}`;
   const stuckBlock = `<div class="section" id="stuck"><h3>🆘 Comptes en difficulté${stuck.length ? ` · <span style="color:#E5322D">${stuck.length}</span>` : ""}</h3>
     <p class="muted" style="font-size:13px;margin:0 0 10px">Les personnes qui ont créé un compte mais n'ont pas validé leur e-mail, ou qui l'ont validé sans envoyer de demande. Mis à jour à chacune de leurs connexions.</p>
     ${stuck.length ? `<div class="stack" style="gap:8px">${stuck.map(x => `<div class="form stuckrow"><div class="row">
@@ -49,7 +49,9 @@ function viewAccess(){
         <span class="chip ${x.verified ? "" : "l"}">${x.verified ? "E-mail validé, pas de demande" : "E-mail pas validé"}</span>
         ${!x.verified && picky(x.email) ? `<span class="chip" title="Ces messageries rangent souvent l'e-mail de validation en spam">⚠️ boîte qui filtre</span>` : ""}
         <span class="sp muted" style="font-size:12px">créé ${x.created ? ago(x.created) : "?"} · vu ${x.last ? ago(x.last) : "?"}${x.resent ? ` · ${x.resent} renvoi${x.resent > 1 ? "s" : ""}` : ""}</span></div>
-      <div class="row"><a class="btn small primary" href="${helpMail(x)}">Lui écrire</a><button class="btn small" data-act="stuck-del" data-id="${esc(x.email)}">Retirer de la liste</button></div></div>`).join("")}</div>`
+      <div class="row">${!x.verified ? `<button class="btn small primary" data-act="stuck-resend" data-id="${esc(x.email)}" title="Envoie le lien « choisir un mot de passe » : en s'en servant, la personne valide aussi son e-mail">Renvoyer un lien de validation</button>` : ""}
+        ${(S.ui.stuckSent || {})[x.email] ? `<span class="chip">✓ lien envoyé à ${new Date(S.ui.stuckSent[x.email]).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"})}</span>` : ""}
+        <a class="btn small ${x.verified ? "primary" : ""}" href="${helpMail(x)}">Lui écrire</a><button class="btn small" data-act="stuck-del" data-id="${esc(x.email)}">Retirer de la liste</button></div></div>`).join("")}</div>`
       : `<div class="empty">Personne n'est bloqué pour l'instant 👍</div>`}</div>`;
   const reqBlock = `<div class="section"><h3>Demandes de compte${reqs.length ? ` · <span style="color:#E5322D">${reqs.length}</span>` : ""}</h3>
     ${reqs.length ? `<div class="stack" style="gap:10px">${reqs.map(r => `<div class="form req" data-email="${esc(r.id)}">
