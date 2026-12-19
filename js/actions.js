@@ -182,6 +182,13 @@ document.addEventListener("click", async ev => {
     case "idea-open": S.ui.idea = "open"; renderIdea(); break;
     case "idea-news": S.ui.idea = "news"; renderIdea(); break;
     case "idea-close": S.ui.idea = null; renderIdea(); break;
+    /* compte bloqué (e-mail pas validé) : Firebase ne laisse pas un admin renvoyer l'e-mail de validation d'un autre compte ;
+       le lien « choisir un mot de passe » marche pour tous, et l'utiliser valide aussi l'e-mail */
+    case "stuck-resend": try {
+        await Store.fb.au.sendPasswordResetEmail(Store.fb.auth, t.dataset.id);
+        S.ui.stuckSent = {...(S.ui.stuckSent || {}), [t.dataset.id]:Date.now()}; render();
+        toast("Lien envoyé à " + t.dataset.id + " : qu'il regarde aussi ses spams");
+      } catch(e){ toast(authMsg(e)); } break;
     case "stuck-del": { const {fs, db} = Store.fb || {}; if (fs) try { await fs.deleteDoc(fs.doc(db, "signups", t.dataset.id)); toast("Retiré de la liste"); } catch(e){ toast("Impossible"); } break; }
     case "idea-st": { const {fs, db} = Store.fb || {}; if (fs) try { await fs.updateDoc(fs.doc(db, "ideas", t.dataset.id), {status:t.dataset.st}); } catch(e){ toast("Modification impossible"); } break; }
     case "idea-del": { const id = t.dataset.id; if (S.ui.confirm !== "id-" + id){ S.ui.confirm = "id-" + id; render(); break; } S.ui.confirm = null;
