@@ -13,7 +13,7 @@ const RM_STATUS = {
 };
 /* mis à jour le 02/12/2026 */
 const ROADMAP = [
-  {id:"activite", title:"Fréquentation et 👑 Supporter du mois", status:"ready", lot:"activite",
+  {id:"activite", title:"Fréquentation et 👑 Supporter du mois", status:"prod", lot:"activite",
    what:"Console de fréquentation (ici, plus haut), titre de Supporter du mois et sa carte.",
    missing:"Publier 2 règles Firebase en prod.", when:"Jeu. 3 déc. (sans annonce : les compteurs démarrent)"},
   {id:"photos", title:"📸 Galerie photo + archives", status:"prod", lot:"photos",

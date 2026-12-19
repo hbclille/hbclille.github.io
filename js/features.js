@@ -10,7 +10,7 @@ const LOTS = {
   pronos:       false,  // pronostics avant match et vote « MVP du public » (mis de côté : gros lot à enrichir)
   chat:         true,   // chat Twitch à côté du direct vidéo, sur la page Direct
   photos:       true,   // galerie photo du club : publication, tags, réactions, classements, archives (règles Firebase)
-  activite:     false,  // fréquentation (console admin), « Supporter du mois » et sa carte (règles Firebase à publier)
+  activite:     true,   // fréquentation (console admin), « Supporter du mois » et sa carte (règles Firebase à publier)
   aide:         true,   // bulles d'aide à la première visite de chaque page, bouton « ? » pour les revoir
   anciens:      false,  // « Les anciens » : joueurs partis du club, à part dans l'effectif (version 🪦), fiche toujours accessible
   halloffame:   false,  // Hall of Fame : un ancien élu chaque saison par les membres (Effectif > 🏛️) ; règles hofVotes

@@ -83,6 +83,27 @@ service cloud.firestore {
         && request.time.toMillis() < matchOf(request.resource.data.matchId).endedAt + 172800000;
       allow delete: if isAdmin();
     }
+    // fréquentation : compteurs du jour (anonymes, +1 visite et quelques minutes au plus à chaque écriture), lus par les admins
+    match /stats/{day} {
+      allow read: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['visits', 'members', 'seconds'])
+        && request.resource.data.get('visits', 0) <= (resource == null ? 0 : resource.data.get('visits', 0)) + 1
+        && request.resource.data.get('members', 0) <= (resource == null ? 0 : resource.data.get('members', 0)) + 1
+        && request.resource.data.get('seconds', 0) <= (resource == null ? 0 : resource.data.get('seconds', 0)) + 600;
+      allow delete: if isAdmin();
+    }
+    // fréquentation d'un membre, par mois : chacun n'écrit que sa ligne, par petits incréments ; seuls les admins lisent
+    match /activity/{id} {
+      allow read: if isAdmin();
+      allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.ym
+        && request.resource.data.keys().hasOnly(['uid', 'ym', 'name', 'pid', 'visits', 'seconds', 'days', 'last'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.get('visits', 0) <= (resource == null ? 0 : resource.data.get('visits', 0)) + 1
+        && request.resource.data.get('seconds', 0) <= (resource == null ? 0 : resource.data.get('seconds', 0)) + 600
+        && request.resource.data.days is list && request.resource.data.days.size() <= 31;
+      allow delete: if isAdmin();
+    }
     match /editors/{email} {
       allow read: if isAdmin() || (verified() && request.auth.token.email == email);
       allow write: if isAdmin();
