@@ -11,13 +11,9 @@ const ACT = {started:false, sec:0, secDay:0, lastInput:Date.now(), visitNew:fals
 const actYm = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
 const ACT_CAP = 7200, ACT_FLUSH = 120, ACT_IDLE = 5 * 60e3;
 
-/* Jules (super admin) n'est pas compté : sinon c'est de la triche ! Retenu sur l'appareil dès qu'il se connecte,
-   pour que même ses visites avant connexion ne comptent plus. */
-const actOff = () => { if (ACT.off) return true; try { return localStorage.getItem("hbcl-act-off") === "1"; } catch(e){ return false; } };
+try { localStorage.removeItem("hbcl-act-off"); } catch(e){}   // ancien réglage « ne pas compter Jules », remplacé par « hors concours »
 function actHook(){
   if (!feat("activite") || !Store.fb) return;
-  if (AUTH.user && isSuper() && !ACT.off){ ACT.off = true; ACT.sec = 0; try { localStorage.setItem("hbcl-act-off", "1"); } catch(e){} }
-  if (actOff()) return;
   if (!ACT.started){
     ACT.started = true;
     let last = 0; try { last = +localStorage.getItem("hbcl-act-last") || 0; localStorage.setItem("hbcl-act-last", Date.now()); } catch(e){}
@@ -36,7 +32,6 @@ function actHook(){
   if (ACT.visitNew && !ACT.memberDone && AUTH.user){ ACT.memberDone = true; actStat({members:1}); actWrite(1); }
 }
 function actTick(){
-  if (actOff()) return;
   try { localStorage.setItem("hbcl-act-last", Date.now()); } catch(e){}
   if (document.visibilityState !== "visible") return;
   if (Date.now() - ACT.lastInput > ACT_IDLE && S.route.view !== "direct") return;
@@ -47,13 +42,11 @@ function actTick(){
   if (ACT.sec >= ACT_FLUSH) actFlush();
 }
 async function actStat(inc){
-  if (actOff()) return;
   try { const {fs, db} = Store.fb, d = {};
     for (const [k, v] of Object.entries(inc)) d[k] = fs.increment(v);
     await fs.setDoc(fs.doc(db, "stats", todayIso()), d, {merge:true}); } catch(e){}
 }
 async function actWrite(visit){
-  if (actOff()) return;
   const u = AUTH.user; if (!u || !u.uid) return;
   const sec = Math.min(ACT.sec, 600); ACT.sec -= sec;
   try { const {fs, db} = Store.fb, ym = actYm();
